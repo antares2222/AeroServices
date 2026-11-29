@@ -4,7 +4,7 @@ function tlColor(hw){
   if(h==='WFS')return'#2563eb';
   if(h==='CHALLENGE')return'#7c3aed';
   if(h==='SWISSPORT')return'#059669';
-  if(h==='AVIAPARTNER')return'#d97706';
+  if(h==='SAL'||h==='AVIAPARTNER')return'#d97706';
   return'#374151';
 }
 
@@ -33,7 +33,7 @@ function tlLabel(mins){
 
 // Construire les vols pour la timeline (même filtres que crew-bus + exclus autorisés)
 function getTimelineFlights(){
-  const allowed=new Set(['WFS','CHALLENGE','SWISSPORT','AVIAPARTNER']);
+  const allowed=new Set(['WFS','CHALLENGE','SWISSPORT','SAL','AVIAPARTNER']);
   const filtered=S.excluded.filter(f=>allowed.has((f.handler||'').toUpperCase()));
   return [...S.arr,...S.dep,...filtered];
 }

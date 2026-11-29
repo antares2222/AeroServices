@@ -57,14 +57,14 @@ function shouldInclude(flight,raw){
   if(isAero(r))return true;
   if(r==='CHALLENGE'||r==='WFS')return true;
   if(r==='SWISSPORT'&&(PARAMS.swissport_cb||[]).some(p=>flight.toUpperCase().startsWith(p)))return true;
-  if(r==='AVIAPARTNER'&&(PARAMS.avia_cb||[]).some(p=>flight.toUpperCase().startsWith(p)))return true;
+  if((r==='SAL'||r==='AVIAPARTNER')&&(PARAMS.avia_cb||[]).some(p=>flight.toUpperCase().startsWith(p)))return true;
   return false;
 }
-// Vols qu'on peut proposer (pas FedEx/Aviapartner, mais pas encore inclus)
+// Vols qu'on peut proposer (pas FedEx/SAL, mais pas encore inclus)
 function canPropose(raw){
   if(!raw)return false;
   const r=raw.toUpperCase().trim();
-  if(r==='FEDEX'||r==='AVIAPARTNER')return false;
+  if(r==='FEDEX'||r==='SAL'||r==='AVIAPARTNER')return false;
   return true;
 }
 

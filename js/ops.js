@@ -73,7 +73,7 @@ function isOpsDefault(f){
     const pfx=PARAMS.swissport_ops||[];
     return pfx.length===0||pfx.some(p=>fl.startsWith(p));
   }
-  if(hw==='AVIAPARTNER'){
+  if(hw==='SAL'||hw==='AVIAPARTNER'){
     const pfx=PARAMS.avia_ops||[];
     return pfx.length>0&&pfx.some(p=>fl.startsWith(p));
   }
