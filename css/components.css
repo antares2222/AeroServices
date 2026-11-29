@@ -111,3 +111,17 @@ input.ed-f{font-size:13px;font-weight:700;color:#e3e3e8}
 .dn-btn:active{background:#1f2127}
 .fids-btns{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:6px}
 .fids-btns .btn{margin:0}
+
+/* ── Panneaux ── */
+.panel[hidden]{display:none!important}
+#pSettings .settings-panel{margin:0 auto}
+
+/* Menu des panneaux (ordinateur) */
+.desk-nav{display:none}
+@media(min-width:700px){
+  .desk-nav{display:flex;gap:6px;max-width:1100px;margin:10px auto 0}
+  .dnav-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid var(--line,#363940);border-radius:999px;background:transparent;color:#c4c7cc;font-family:var(--f-b);font-weight:600;font-size:15px;cursor:pointer;transition:background .15s,color .15s}
+  .dnav-btn:hover{background:var(--field,#2a2b31);color:#fff}
+  .dnav-btn.active{background:var(--tone,#2b3a55);color:var(--blue,#8ab4f8);border-color:transparent}
+  .dnav-btn svg{width:20px;height:20px}
+}

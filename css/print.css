@@ -6,7 +6,7 @@
   html,body{background:#fff!important;color:#000!important;padding:0;font-family:Arial,sans-serif;font-size:10pt}
   #sheet,#sheetOps{background:#fff!important;color:#000!important}
   /* Par défaut : cacher tout sauf #sheet */
-  .header,.sec,#sheetOps,#tlSection,#mobileNav{display:none!important}
+  .header,.sec,.panel,#sheetOps,#tlSection,#mobileNav,#deskNav{display:none!important}
   #sheet{display:block!important}
   /* Quand on imprime les opérations : inverser */
   #sheet.no-print{display:none!important}

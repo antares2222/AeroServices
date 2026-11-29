@@ -37,7 +37,7 @@ function shiftDay(delta){
     if(document.hidden)return;
     const a=document.activeElement;
     if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return; // ne pas écraser une saisie en cours
-    if(!document.getElementById('settingsOverlay').classList.contains('open'))pullParams(); // paramètres partagés (effet à la synchro suivante)
+    if(curPanel!=='settings')pullParams(); // paramètres partagés (effet à la synchro suivante)
     loadFromFids({merge:true,silent:true});
   },60000);
 })();

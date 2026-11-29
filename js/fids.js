@@ -49,7 +49,7 @@ function setFidsStatus(msg,color){
 
 // opts : {merge:true} = synchro (garde sélections, éditions, vols manuels) ;
 //        {silent:true} = synchro automatique (pas de message de chargement, ni d'erreur bloquante) ;
-//        {scroll:true} = défile vers la timeline après affichage
+var FIDS_RAW=null;   // données FIDS brutes (tous les vols) — alimentent le panneau Temps sol
 let _fidsLoading=false;
 async function loadFromFids(opts){
   opts=opts||{};
@@ -71,6 +71,9 @@ async function loadFromFids(opts){
     ]);
     if(!arrRes.ok||!depRes.ok) throw new Error('Erreur serveur FIDS ('+arrRes.status+')');
     const [arrData,depData]=await Promise.all([arrRes.json(),depRes.json()]);
+
+    FIDS_RAW={arr:arrData,dep:depData,at:new Date()};
+    renderTimeline();
 
     const dateStr=document.getElementById('sDate').value;
     const arrWin=shiftDateWindow(dateStr,S.shift);
@@ -156,15 +159,8 @@ async function loadFromFids(opts){
 
     const now=new Date();
     setFidsStatus(`✓ FIDS — ${S.arr.length} ARR · ${S.dep.length} DEP · ${dateStr} · shift ${S.shift} · synchro ${pad2(now.getHours())}:${pad2(now.getMinutes())}`,'#81c995');
-    renderTimeline();
     renderPreview();
     buildOps(prev);
-    if(opts.scroll){
-      setTimeout(()=>{
-        const tl=document.getElementById('tlSection');
-        if(tl)tl.scrollIntoView({behavior:'smooth',block:'start'});
-      },100);
-    }
 
   }catch(e){
     console.error('FIDS load error:',e);

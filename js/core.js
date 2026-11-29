@@ -3,7 +3,6 @@ function clearAllData(){
   S.arr=[];S.dep=[];S.excluded=[];S.fedex=[];S.allArr=[];S.allDep=[];
   OPS.catering=[];OPS.operations=[];
   setFidsStatus('','#9aa0a6');
-  document.getElementById('tlSection').style.display='none';
   renderPreview();
   renderFedexTable();
   renderOps();
@@ -11,7 +10,7 @@ function clearAllData(){
 function selShift(s,el){
   const changed=S.shift!==s;
   S.shift=s;
-  document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('sel'));
+  document.querySelectorAll('#bE,#bL,#bN').forEach(b=>b.classList.remove('sel'));
   el.classList.add('sel');
   // Changer de shift quand un autre est déjà chargé : on repart de zéro
   if(changed){clearAllData();loadFromFids();}
@@ -42,8 +41,7 @@ function editFlight(id,field,val){
 }
 function refreshAll(){
   renderPreview();renderOps();
-  const tl=document.getElementById('tlSection');
-  if(tl&&tl.style.display!=='none'&&typeof renderTimeline==='function')renderTimeline();
+  if(typeof renderTimeline==='function')renderTimeline();
 }
 
 // Handler AERO (Aero Services) : toujours crew-bus + handling + headset + opération

@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111214">
 <title>AeroServices — Dispatch</title>
-<link rel="stylesheet" href="css/base.css?v=20261129a">
-<link rel="stylesheet" href="css/components.css?v=20261129a">
-<link rel="stylesheet" href="css/print.css?v=20261129a">
-<link rel="stylesheet" href="css/timeline.css?v=20261129a">
-<link rel="stylesheet" href="css/workorder.css?v=20261129a">
-<link rel="stylesheet" href="css/theme.css?v=20261129a">
+<link rel="stylesheet" href="css/base.css?v=20261129b">
+<link rel="stylesheet" href="css/components.css?v=20261129b">
+<link rel="stylesheet" href="css/print.css?v=20261129b">
+<link rel="stylesheet" href="css/timeline.css?v=20261129b">
+<link rel="stylesheet" href="css/workorder.css?v=20261129b">
+<link rel="stylesheet" href="css/theme.css?v=20261129b">
 </head>
 <body>
 
@@ -23,23 +23,220 @@
         <div class="logo">AEROSERVICES<span>DISPATCH</span></div>
       </div>
       <button class="icon-btn" onclick="loadFromFids({merge:true})" aria-label="Synchroniser"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
-      <button class="icon-btn" onclick="openSettings()" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="icon-btn" onclick="showPanel('settings')" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
-    <div class="steps">
-      <div class="dot on" id="d0"></div>
-      <div class="dot" id="d1"></div>
-      <div class="dot" id="d2"></div>
-      <div class="dot" id="d3"></div>
+    <div class="desk-nav" id="deskNav">
+      <button class="dnav-btn" data-panel="tl" onclick="showPanel('tl')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><span>Temps sol</span></button>
+      <button class="dnav-btn active" data-panel="main" onclick="showPanel('main')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg><span>Crew-bus & Ops</span></button>
+      <button class="dnav-btn" data-panel="report" onclick="showPanel('report')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg><span>Shift report</span></button>
+      <button class="dnav-btn" data-panel="settings" onclick="showPanel('settings')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Paramètres</span></button>
     </div>
   </div>
 </div>
 
-<!-- SETTINGS OVERLAY -->
-<div class="settings-overlay" id="settingsOverlay">
+<!-- ═══ PANNEAU 1 : TEMPS SOL (FIDS complet, shift affiché automatiquement) ═══ -->
+<div class="panel" id="pTl" hidden>
+  <div class="sec">
+    <div class="lbl">TEMPS SOL PAR AVION</div>
+    <div class="vs-bar">
+      <button class="vs-btn" onclick="viewShiftMove(-1)" aria-label="Shift précédent"><span>‹</span><b>Shift avant</b></button>
+      <div class="vs-cur">
+        <div class="vs-name" id="vsName">—</div>
+        <div class="vs-sub" id="vsSub"></div>
+      </div>
+      <button class="vs-btn" onclick="viewShiftMove(1)" aria-label="Shift suivant"><b>Shift après</b><span>›</span></button>
+    </div>
+    <div class="vs-live"><button class="vs-now" id="vsNow" onclick="viewShiftNow()">Revenir au shift actuel</button><span id="tlCount"></span></div>
+    <div id="tlSection" class="tl-section">
+      <div class="tl-card">
+        <div class="tl-scroll"><div id="tlInner" class="tl-inner"></div></div>
+        <div class="tl-legend" id="tlLegend"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANNEAU 3 : SHIFT REPORT (à venir) ═══ -->
+<div class="panel" id="pReport" hidden>
+  <div class="sec">
+    <div class="lbl">SHIFT REPORT</div>
+    <div class="card" style="text-align:center;color:var(--muted);padding:40px 20px">Ce panneau est réservé au shift report (bientôt).</div>
+  </div>
+</div>
+
+<!-- ═══ PANNEAU 2 : CREW-BUS + OPÉRATION (ouvert par défaut) ═══ -->
+<div class="panel" id="pMain">
+<!-- ═══ SECTION 1 : SHIFT + FIDS ═══ -->
+<div class="sec" id="s0">
+  <div class="lbl">SHIFT DE TRAVAIL</div>
+  <div class="card">
+    <div style="margin-bottom:12px">
+      <label>DATE</label>
+      <div class="date-nav">
+        <button class="dn-btn" onclick="shiftDay(-1)" aria-label="Jour précédent">‹</button>
+        <input type="date" id="sDate" onchange="onDateChange()">
+        <button class="dn-btn" onclick="shiftDay(1)" aria-label="Jour suivant">›</button>
+      </div>
+    </div>
+    <div>
+      <label>SHIFT</label>
+      <div class="sgrid">
+        <button class="sbtn" id="bE" onclick="selShift('EARLY',this)">EARLY<span>06:00–14:00</span></button>
+        <button class="sbtn" id="bL" onclick="selShift('LATE',this)">LATE<span>14:00–22:00</span></button>
+        <button class="sbtn sel" id="bN" onclick="selShift('NIGHT',this)">NIGHT<span>22:00–06:00</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FIDS AUTO-LOAD ── -->
+  <div id="fidsStatus" style="font-family:var(--f-m);font-size:11px;text-align:center;min-height:16px;margin-bottom:10px;color:#9aa0a6"></div>
+</div>
+
+<!-- ═══ SECTION 3 : VÉRIFICATION CREW-BUS ═══ -->
+<div class="sec" id="s2">
+  <div class="lbl">VÉRIFICATION CREW-BUS</div>
+  <div class="card">
+    <div class="fhdr">
+      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px">VOLS SÉLECTIONNÉS</div>
+      <div class="cnt">ARR <b id="cA">0</b> · DEP <b id="cD">0</b></div>
+    </div>
+    <div class="prev-grid">
+      <div id="prevArr"></div>
+      <div id="prevDep"></div>
+    </div>
+  </div>
+  <div class="card" id="cardExcluded" style="display:none">
+    <div class="fhdr" onclick="toggleCollapse('exPanel','exChev')" style="cursor:pointer;margin-bottom:0">
+      <div style="font-family:var(--f-d);font-size:13px;letter-spacing:1px;color:#9aa0a6">AUTRES VOLS DISPONIBLES</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="cnt"><b id="cEx">0</b> vols</div>
+        <span id="exChev" style="color:#9aa0a6;font-size:16px;transition:transform .2s">▼</span>
+      </div>
+    </div>
+    <div id="exPanel" style="display:none;margin-top:12px"><div id="prevEx"></div></div>
+  </div>
+  <div class="card">
+    <div class="fhdr" style="margin-bottom:10px">
+      <div style="font-family:var(--f-d);font-size:13px;letter-spacing:1px;color:#81c995">🎧 HEADSET</div>
+      <div class="cnt"><b id="cHs">0</b> sélectionné(s)</div>
+    </div>
+    <div id="hsList"></div>
+    <div style="margin-top:10px">
+      <div onclick="toggleCollapse('hsPanel','hsChev')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #363940">
+        <span style="font-family:var(--f-m);font-size:11px;color:#9aa0a6">+ AJOUTER / SUPPRIMER UN VOL</span>
+        <span id="hsChev" style="color:#9aa0a6;transition:transform .2s">▼</span>
+      </div>
+      <div id="hsPanel" style="display:none">
+        <div style="font-size:11px;color:#9aa0a6;font-family:var(--f-m);margin:8px 0">Vols DEP dans la fenêtre — ETD directe</div>
+        <div id="hsAllList"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="fhdr" style="margin-bottom:10px">
+      <div style="font-family:var(--f-d);font-size:13px;letter-spacing:1px;color:#8ab4f8">+ AJOUTER UN VOL</div>
+    </div>
+    <div class="prev-grid">
+      <div>
+        <div class="grp a" style="margin-bottom:6px">✈ ARRIVÉE</div>
+        <div class="add-compact" style="flex-wrap:wrap">
+          <input type="text" id="manATime" class="ac-time" placeholder="ETA">
+          <input type="text" id="manAReg" class="ac-reg" placeholder="Registration">
+          <input type="text" id="manAFlight" class="ac-flight" placeholder="N° vol">
+          <label class="ac-chk"><input type="checkbox" id="manAHand"> Handling</label>
+          <button onclick="addManual('arr')">+ AJOUTER</button>
+        </div>
+      </div>
+      <div>
+        <div class="grp d" style="margin-bottom:6px">✈ DÉPART</div>
+        <div class="add-compact" style="flex-wrap:wrap">
+          <input type="text" id="manDTime" class="ac-time" placeholder="ETD">
+          <input type="text" id="manDReg" class="ac-reg" placeholder="Registration">
+          <input type="text" id="manDFlight" class="ac-flight" placeholder="N° vol">
+          <label class="ac-chk"><input type="checkbox" id="manDHand"> Handling</label>
+          <button onclick="addManual('dep')">+ AJOUTER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="btn bg" onclick="genPDF()" style="margin-bottom:8px">🖨 GÉNÉRER LA FEUILLE PDF</button>
+</div>
+
+<!-- ═══ SECTION 4 : VÉRIFICATION OPÉRATION ═══ -->
+<div class="sec" id="s3">
+  <div class="lbl">VÉRIFICATION OPÉRATION</div>
+  <div class="ops-grid" id="opsGrid">
+  <div class="card">
+    <div class="fhdr" style="margin-bottom:10px">
+      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px;color:#8ab4f8">✈ CATERING</div>
+      <div class="cnt">DEP <b id="cCat">0</b></div>
+    </div>
+    <div id="catList"></div>
+    <div class="add-compact">
+      <input type="text" id="catAddTime" class="ac-time" placeholder="ETD">
+      <input type="text" id="catAddReg" class="ac-reg" placeholder="Registration">
+      <input type="text" id="catAddFlight" class="ac-flight" placeholder="N° vol">
+      <button onclick="addManualCatering()">+ AJOUTER</button>
+    </div>
+    <div style="margin-top:10px">
+      <div onclick="toggleCollapse('catPanel','catChev')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #363940">
+        <span style="font-family:var(--f-m);font-size:11px;color:#9aa0a6">VOL NON AFFICHÉ</span>
+        <span id="catChev" style="color:#9aa0a6;transition:transform .2s">▼</span>
+      </div>
+      <div id="catPanel" style="display:none"><div id="catAllList"></div></div>
+    </div>
+    <button class="btn bs wo-btn" id="woCatBtn" onclick="printWorkOrders('cat')">🖨 WORK ORDERS (0)</button>
+  </div>
+  <div class="card">
+    <div class="fhdr" style="margin-bottom:10px">
+      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px;color:#81c995">🔧 OPÉRATION</div>
+      <div class="cnt">ARR <b id="cOps">0</b></div>
+    </div>
+    <div id="opsList"></div>
+    <div class="add-compact">
+      <input type="text" id="opsAddTime" class="ac-time" placeholder="ETA">
+      <input type="text" id="opsAddReg" class="ac-reg" placeholder="Registration">
+      <input type="text" id="opsAddFlight" class="ac-flight" placeholder="N° vol">
+      <button onclick="addManualOperation()">+ AJOUTER</button>
+    </div>
+    <div style="margin-top:10px">
+      <div onclick="toggleCollapse('opsPanel','opsChev')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #363940">
+        <span style="font-family:var(--f-m);font-size:11px;color:#9aa0a6">VOL NON AFFICHÉ</span>
+        <span id="opsChev" style="color:#9aa0a6;transition:transform .2s">▼</span>
+      </div>
+      <div id="opsPanel" style="display:none"><div id="opsAllList"></div></div>
+    </div>
+    <button class="btn bs wo-btn" id="woOpsBtn" onclick="printWorkOrders('ops')">🖨 WORK ORDERS (0)</button>
+  </div>
+  <div class="card" id="fedexCard" style="display:none">
+    <div class="fhdr" style="margin-bottom:10px">
+      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px;color:#fdd663">📦 FEDEX</div>
+      <div class="cnt"><b id="cFedex">0</b> vol(s)</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="border-bottom:1px solid #363940">
+          <th style="text-align:left;font-family:var(--f-m);font-size:9px;letter-spacing:.5px;color:#9aa0a6;padding:5px 6px;text-transform:uppercase">Reg.</th>
+          <th style="text-align:left;font-family:var(--f-m);font-size:9px;letter-spacing:.5px;color:#9aa0a6;padding:5px 6px;text-transform:uppercase">Vol</th>
+          <th style="text-align:left;font-family:var(--f-m);font-size:9px;letter-spacing:.5px;color:#9aa0a6;padding:5px 6px;text-transform:uppercase">ETA</th>
+          <th style="text-align:left;font-family:var(--f-m);font-size:9px;letter-spacing:.5px;color:#9aa0a6;padding:5px 6px;text-transform:uppercase">Stand</th>
+        </tr>
+      </thead>
+      <tbody id="fedexTblBody"></tbody>
+    </table>
+    <button class="btn bs wo-btn" id="woFedexBtn" onclick="printWorkOrders('fedex')">🖨 WORK ORDERS (0)</button>
+  </div>
+  </div>
+  <button class="btn bg" onclick="genPDFOps()" style="margin-bottom:8px">🖨 GÉNÉRER PAGE OPÉRATION</button>
+</div>
+</div>
+
+<!-- ═══ PANNEAU 4 : PARAMÈTRES ═══ -->
+<div class="panel" id="pSettings" hidden>
+<div class="sec">
   <div class="settings-panel">
     <div class="settings-header">
-      <div class="settings-title">⚙️ PARAMÈTRES</div>
-      <button class="settings-close" onclick="closeSettings()">✕ FERMER</button>
+      <div class="settings-title">PARAMÈTRES</div>
     </div>
 
     <!-- Crew-Bus -->
@@ -170,182 +367,6 @@
     </div>
   </div>
 </div>
-
-<!-- ═══ SECTION 1 : SHIFT + FIDS ═══ -->
-<div class="sec" id="s0">
-  <div class="lbl">01 — SHIFT &amp; SOURCE VOLS</div>
-  <div class="card">
-    <div style="margin-bottom:12px">
-      <label>DATE</label>
-      <div class="date-nav">
-        <button class="dn-btn" onclick="shiftDay(-1)" aria-label="Jour précédent">‹</button>
-        <input type="date" id="sDate" onchange="onDateChange()">
-        <button class="dn-btn" onclick="shiftDay(1)" aria-label="Jour suivant">›</button>
-      </div>
-    </div>
-    <div>
-      <label>SHIFT</label>
-      <div class="sgrid">
-        <button class="sbtn" id="bE" onclick="selShift('EARLY',this)">EARLY<span>06:00–14:00</span></button>
-        <button class="sbtn" id="bL" onclick="selShift('LATE',this)">LATE<span>14:00–22:00</span></button>
-        <button class="sbtn sel" id="bN" onclick="selShift('NIGHT',this)">NIGHT<span>22:00–06:00</span></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── FIDS AUTO-LOAD ── -->
-  <div id="fidsStatus" style="font-family:var(--f-m);font-size:11px;text-align:center;min-height:16px;margin-bottom:10px;color:#9aa0a6"></div>
-</div>
-
-<!-- ═══ SECTION 2 : TIMELINE ═══ -->
-<div id="tlSection" class="tl-section" style="padding:0 20px;max-width:1100px;margin:0 auto">
-  <div class="lbl" style="padding-top:4px">02 — TEMPS SOL PAR AVION</div>
-  <div class="tl-card">
-    <div class="tl-header">
-      <div class="tl-title">⏱ TEMPS SOL PAR AVION</div>
-    </div>
-    <div class="tl-scroll">
-      <div id="tlInner" class="tl-inner"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ SECTION 3 : VÉRIFICATION CREW-BUS ═══ -->
-<div class="sec" id="s2">
-  <div class="lbl">03 — VÉRIFICATION CREW-BUS</div>
-  <div class="card">
-    <div class="fhdr">
-      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px">VOLS SÉLECTIONNÉS</div>
-      <div class="cnt">ARR <b id="cA">0</b> · DEP <b id="cD">0</b></div>
-    </div>
-    <div class="prev-grid">
-      <div id="prevArr"></div>
-      <div id="prevDep"></div>
-    </div>
-  </div>
-  <div class="card" id="cardExcluded" style="display:none">
-    <div class="fhdr" onclick="toggleCollapse('exPanel','exChev')" style="cursor:pointer;margin-bottom:0">
-      <div style="font-family:var(--f-d);font-size:13px;letter-spacing:1px;color:#9aa0a6">AUTRES VOLS DISPONIBLES</div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <div class="cnt"><b id="cEx">0</b> vols</div>
-        <span id="exChev" style="color:#9aa0a6;font-size:16px;transition:transform .2s">▼</span>
-      </div>
-    </div>
-    <div id="exPanel" style="display:none;margin-top:12px"><div id="prevEx"></div></div>
-  </div>
-  <div class="card">
-    <div class="fhdr" style="margin-bottom:10px">
-      <div style="font-family:var(--f-d);font-size:13px;letter-spacing:1px;color:#81c995">🎧 HEADSET</div>
-      <div class="cnt"><b id="cHs">0</b> sélectionné(s)</div>
-    </div>
-    <div id="hsList"></div>
-    <div style="margin-top:10px">
-      <div onclick="toggleCollapse('hsPanel','hsChev')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #363940">
-        <span style="font-family:var(--f-m);font-size:11px;color:#9aa0a6">+ AJOUTER / SUPPRIMER UN VOL</span>
-        <span id="hsChev" style="color:#9aa0a6;transition:transform .2s">▼</span>
-      </div>
-      <div id="hsPanel" style="display:none">
-        <div style="font-size:11px;color:#9aa0a6;font-family:var(--f-m);margin:8px 0">Vols DEP dans la fenêtre — ETD directe</div>
-        <div id="hsAllList"></div>
-      </div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="fhdr" style="margin-bottom:10px">
-      <div style="font-family:var(--f-d);font-size:13px;letter-spacing:1px;color:#8ab4f8">+ AJOUTER UN VOL</div>
-    </div>
-    <div class="prev-grid">
-      <div>
-        <div class="grp a" style="margin-bottom:6px">✈ ARRIVÉE</div>
-        <div class="add-compact" style="flex-wrap:wrap">
-          <input type="text" id="manATime" class="ac-time" placeholder="ETA">
-          <input type="text" id="manAReg" class="ac-reg" placeholder="Registration">
-          <input type="text" id="manAFlight" class="ac-flight" placeholder="N° vol">
-          <label class="ac-chk"><input type="checkbox" id="manAHand"> Handling</label>
-          <button onclick="addManual('arr')">+ AJOUTER</button>
-        </div>
-      </div>
-      <div>
-        <div class="grp d" style="margin-bottom:6px">✈ DÉPART</div>
-        <div class="add-compact" style="flex-wrap:wrap">
-          <input type="text" id="manDTime" class="ac-time" placeholder="ETD">
-          <input type="text" id="manDReg" class="ac-reg" placeholder="Registration">
-          <input type="text" id="manDFlight" class="ac-flight" placeholder="N° vol">
-          <label class="ac-chk"><input type="checkbox" id="manDHand"> Handling</label>
-          <button onclick="addManual('dep')">+ AJOUTER</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <button class="btn bg" onclick="genPDF()" style="margin-bottom:8px">🖨 GÉNÉRER LA FEUILLE PDF</button>
-</div>
-
-<!-- ═══ SECTION 4 : VÉRIFICATION OPÉRATION ═══ -->
-<div class="sec" id="s3">
-  <div class="lbl">04 — VÉRIFICATION OPÉRATION</div>
-  <div class="ops-grid" id="opsGrid">
-  <div class="card">
-    <div class="fhdr" style="margin-bottom:10px">
-      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px;color:#8ab4f8">✈ CATERING</div>
-      <div class="cnt">DEP <b id="cCat">0</b></div>
-    </div>
-    <div id="catList"></div>
-    <div class="add-compact">
-      <input type="text" id="catAddTime" class="ac-time" placeholder="ETD">
-      <input type="text" id="catAddReg" class="ac-reg" placeholder="Registration">
-      <input type="text" id="catAddFlight" class="ac-flight" placeholder="N° vol">
-      <button onclick="addManualCatering()">+ AJOUTER</button>
-    </div>
-    <div style="margin-top:10px">
-      <div onclick="toggleCollapse('catPanel','catChev')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #363940">
-        <span style="font-family:var(--f-m);font-size:11px;color:#9aa0a6">VOL NON AFFICHÉ</span>
-        <span id="catChev" style="color:#9aa0a6;transition:transform .2s">▼</span>
-      </div>
-      <div id="catPanel" style="display:none"><div id="catAllList"></div></div>
-    </div>
-    <button class="btn bs wo-btn" id="woCatBtn" onclick="printWorkOrders('cat')">🖨 WORK ORDERS (0)</button>
-  </div>
-  <div class="card">
-    <div class="fhdr" style="margin-bottom:10px">
-      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px;color:#81c995">🔧 OPÉRATION</div>
-      <div class="cnt">ARR <b id="cOps">0</b></div>
-    </div>
-    <div id="opsList"></div>
-    <div class="add-compact">
-      <input type="text" id="opsAddTime" class="ac-time" placeholder="ETA">
-      <input type="text" id="opsAddReg" class="ac-reg" placeholder="Registration">
-      <input type="text" id="opsAddFlight" class="ac-flight" placeholder="N° vol">
-      <button onclick="addManualOperation()">+ AJOUTER</button>
-    </div>
-    <div style="margin-top:10px">
-      <div onclick="toggleCollapse('opsPanel','opsChev')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #363940">
-        <span style="font-family:var(--f-m);font-size:11px;color:#9aa0a6">VOL NON AFFICHÉ</span>
-        <span id="opsChev" style="color:#9aa0a6;transition:transform .2s">▼</span>
-      </div>
-      <div id="opsPanel" style="display:none"><div id="opsAllList"></div></div>
-    </div>
-    <button class="btn bs wo-btn" id="woOpsBtn" onclick="printWorkOrders('ops')">🖨 WORK ORDERS (0)</button>
-  </div>
-  <div class="card" id="fedexCard" style="display:none">
-    <div class="fhdr" style="margin-bottom:10px">
-      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px;color:#fdd663">📦 FEDEX</div>
-      <div class="cnt"><b id="cFedex">0</b> vol(s)</div>
-    </div>
-    <table style="width:100%;border-collapse:collapse">
-      <thead>
-        <tr style="border-bottom:1px solid #363940">
-          <th style="text-align:left;font-family:var(--f-m);font-size:9px;letter-spacing:.5px;color:#9aa0a6;padding:5px 6px;text-transform:uppercase">Reg.</th>
-          <th style="text-align:left;font-family:var(--f-m);font-size:9px;letter-spacing:.5px;color:#9aa0a6;padding:5px 6px;text-transform:uppercase">Vol</th>
-          <th style="text-align:left;font-family:var(--f-m);font-size:9px;letter-spacing:.5px;color:#9aa0a6;padding:5px 6px;text-transform:uppercase">ETA</th>
-          <th style="text-align:left;font-family:var(--f-m);font-size:9px;letter-spacing:.5px;color:#9aa0a6;padding:5px 6px;text-transform:uppercase">Stand</th>
-        </tr>
-      </thead>
-      <tbody id="fedexTblBody"></tbody>
-    </table>
-    <button class="btn bs wo-btn" id="woFedexBtn" onclick="printWorkOrders('fedex')">🖨 WORK ORDERS (0)</button>
-  </div>
-  </div>
-  <button class="btn bg" onclick="genPDFOps()" style="margin-bottom:8px">🖨 GÉNÉRER PAGE OPÉRATION</button>
 </div>
 
 <div id="sheetWO"></div>
@@ -429,27 +450,27 @@
   </table>
 </div>
 
-<script src="js/config.js?v=20261129a"></script>
-<script src="js/settings.js?v=20261129a"></script>
-<script src="js/core.js?v=20261129a"></script>
-<script src="js/fids.js?v=20261129a"></script>
-<script src="js/crewbus.js?v=20261129a"></script>
-<script src="js/ops.js?v=20261129a"></script>
-<script src="js/wo-logo.js?v=20261129a"></script>
-<script src="js/workorder.js?v=20261129a"></script>
-<script src="js/wo-settings.js?v=20261129a"></script>
-<script src="js/timeline.js?v=20261129a"></script>
-<script src="js/nav.js?v=20261129a"></script>
-<script src="js/sync.js?v=20261129a"></script>
-<script src="js/init.js?v=20261129a"></script>
+<script src="js/config.js?v=20261129b"></script>
+<script src="js/settings.js?v=20261129b"></script>
+<script src="js/core.js?v=20261129b"></script>
+<script src="js/fids.js?v=20261129b"></script>
+<script src="js/crewbus.js?v=20261129b"></script>
+<script src="js/ops.js?v=20261129b"></script>
+<script src="js/wo-logo.js?v=20261129b"></script>
+<script src="js/workorder.js?v=20261129b"></script>
+<script src="js/wo-settings.js?v=20261129b"></script>
+<script src="js/timeline.js?v=20261129b"></script>
+<script src="js/nav.js?v=20261129b"></script>
+<script src="js/sync.js?v=20261129b"></script>
+<script src="js/init.js?v=20261129b"></script>
 
 <!-- ═══ NAV MOBILE (bas d'écran, visible uniquement sur mobile) ═══ -->
 <nav id="mobileNav">
   <div class="mnav-row">
-    <button class="mnav-btn" data-nav="s0" onclick="navScrollTo('s0',this)"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Dashboard</button>
-    <button class="mnav-btn" data-nav="tlSection" onclick="navScrollTo('tlSection',this)"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span>Temps sol</button>
-    <button class="mnav-btn" data-nav="s2" onclick="navScrollTo('s2',this)"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>Arrivées</button>
-    <button class="mnav-btn" data-nav="s3" onclick="navScrollTo('s3',this)"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>Vérification</button>
+    <button class="mnav-btn" data-panel="tl" onclick="showPanel('tl')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span>Temps sol</button>
+    <button class="mnav-btn active" data-panel="main" onclick="showPanel('main')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>Crew-bus</button>
+    <button class="mnav-btn" data-panel="report" onclick="showPanel('report')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></span>Shift report</button>
+    <button class="mnav-btn" data-panel="settings" onclick="showPanel('settings')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>Paramètres</button>
   </div>
 </nav>
 

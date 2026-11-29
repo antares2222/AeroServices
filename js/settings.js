@@ -1,8 +1,10 @@
 const SETTINGS_PASSWORD='azerty1234';
-async function openSettings(){
+async function openSettings(){showPanel('settings');}
+// Déverrouille (mot de passe) et prépare l'affichage du panneau Paramètres ; renvoie true si accès accordé
+async function prepareSettings(){
   if(sessionStorage.getItem('crewbus_settings_unlocked')!=='1'){
     const pwd=prompt('🔒 Mot de passe requis pour accéder aux paramètres :');
-    if(pwd===null)return; // annulé
+    if(pwd===null)return false; // annulé
     // Le serveur (Worker) fait foi ; si injoignable ou non configuré, repli sur le mot de passe local
     let ok=null;
     const url=cloudUrl('auth=1');
@@ -13,7 +15,7 @@ async function openSettings(){
       }catch(e){}
     }
     if(ok===null)ok=(pwd===SETTINGS_PASSWORD);
-    if(!ok){alert('❌ Mot de passe incorrect.');return;}
+    if(!ok){alert('❌ Mot de passe incorrect.');return false;}
     sessionStorage.setItem('crewbus_settings_unlocked','1');
     if(ok===true&&url)sessionStorage.setItem('crewbus_settings_pwd',pwd);
   }
@@ -23,7 +25,7 @@ async function openSettings(){
   // Refléter le décalage UTC actuellement sélectionné
   document.getElementById('utc1Btn').classList.toggle('sel',PARAMS.utcOffset===1);
   document.getElementById('utc2Btn').classList.toggle('sel',PARAMS.utcOffset!==1);
-  document.getElementById('settingsOverlay').classList.add('open');
+  return true;
 }
 function setUtcOffset(n,el){
   PARAMS.utcOffset=n;
@@ -31,13 +33,10 @@ function setUtcOffset(n,el){
   el.classList.add('sel');
   saveParamsToStorage(PARAMS); // sauvegarde immédiate
 }
-function closeSettings(){
-  document.getElementById('settingsOverlay').classList.remove('open');
-}
+function closeSettings(){showPanel('main');}
 function saveSettings(){
   saveParamsToStorage(PARAMS);
-  closeSettings();
-  // Notification
+  // Notification (on reste sur le panneau Paramètres)
   const btn=document.querySelector('.settings-save');
   btn.textContent='✓ SAUVEGARDÉ !';
   setTimeout(()=>btn.textContent='✓ SAUVEGARDER',1500);

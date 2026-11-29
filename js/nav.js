@@ -1,33 +1,20 @@
-// ── NAV MOBILE : scroll vers section + suivi de l'onglet actif ──────
-function navScrollTo(id,btn){
-  const el=document.getElementById(id);
-  if(!el)return;
-  el.scrollIntoView({behavior:'smooth',block:'start'});
-  document.querySelectorAll('#mobileNav .mnav-btn').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
+// ── PANNEAUX : 1 Temps sol · 2 Crew-bus & Opération (défaut) · 3 Shift report · 4 Paramètres ──
+// Même navigation sur téléphone (barre du bas) et ordinateur (menu sous l'en-tête).
+const PANELS={tl:'pTl',main:'pMain',report:'pReport',settings:'pSettings'};
+let curPanel='main';
+async function showPanel(name){
+  if(!PANELS[name])return;
+  // Les paramètres restent protégés : si le mot de passe est refusé/annulé, on ne change pas de panneau
+  if(name==='settings'&&curPanel!=='settings'){
+    const ok=await prepareSettings();
+    if(!ok)return;
+  }
+  curPanel=name;
+  for(const[k,id]of Object.entries(PANELS)){
+    const el=document.getElementById(id);
+    if(el)el.hidden=(k!==name);
+  }
+  document.querySelectorAll('[data-panel]').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));
+  window.scrollTo(0,0);
+  if(name==='tl'&&typeof renderTimeline==='function')renderTimeline();
 }
-(function initMobileNavObserver(){
-  const ids=['s0','tlSection','s2','s3'];
-  const setup=()=>{
-    const targets=ids.map(id=>document.getElementById(id)).filter(Boolean);
-    if(!targets.length)return;
-    const obs=new IntersectionObserver((entries)=>{
-      // Choisit la section la plus proche du haut de l'écran parmi celles visibles
-      let best=null,bestTop=Infinity;
-      entries.forEach(e=>{
-        if(e.isIntersecting){
-          const top=Math.abs(e.boundingClientRect.top);
-          if(top<bestTop){bestTop=top;best=e.target.id;}
-        }
-      });
-      if(best){
-        document.querySelectorAll('#mobileNav .mnav-btn').forEach(b=>{
-          b.classList.toggle('active',b.dataset.nav===best);
-        });
-      }
-    },{rootMargin:'-40% 0px -50% 0px',threshold:0});
-    targets.forEach(t=>obs.observe(t));
-  };
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setup);
-  else setup();
-})();
