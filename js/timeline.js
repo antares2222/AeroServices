@@ -1,4 +1,4 @@
-// ── PANNEAU TEMPS SOL : tous les vols du FIDS, sur la période du shift affiché ──
+// ── PANNEAU TIMELINE : avions du FIDS ayant une tâche (mêmes filtres que Crew-bus / Opération) ──
 // Par défaut le shift en cours (suivi automatiquement) ; boutons « Shift avant / après » pour naviguer.
 // Cette navigation est indépendante du shift de travail (panneau Crew-bus) : elle ne vide rien.
 const TL_SHIFTS=['EARLY','LATE','NIGHT'];
@@ -6,7 +6,7 @@ const TL_LABEL={EARLY:'06:00–14:00',LATE:'14:00–22:00',NIGHT:'22:00–06:00'
 const TL_PALETTE=['#2563eb','#7c3aed','#059669','#d97706','#0891b2','#db2777','#65a30d','#9333ea'];
 const TL_FIXED={WFS:'#2563eb',CHALLENGE:'#7c3aed',SWISSPORT:'#059669',SAL:'#d97706',AVIAPARTNER:'#d97706',FEDEX:'#9333ea'};
 let TLV={auto:true,date:null,shift:null};
-let _tlKey=null;   // shift déjà affiché : on recadre horizontalement (téléphone) seulement quand il change
+const TL_MARGIN=4;   // heures visibles avant/après le shift
 
 function tlColor(hw){
   const h=(hw||'').toUpperCase().trim();
@@ -41,6 +41,24 @@ function tlRawFlights(){
   return out;
 }
 
+// Vol « avec une tâche » : mêmes règles que le crew-bus, l'opération (arrivées), le catering (départs),
+// plus tout vol déjà retenu/sélectionné dans les listes de travail (FedEx, ajouts manuels, cases cochées)
+function tlTaskSet(){
+  const set=new Set();
+  const add=l=>(l||[]).forEach(f=>f&&f.flight&&set.add(f.flight.toUpperCase()));
+  add(S.arr);add(S.dep);add(S.fedex);
+  add((OPS.catering||[]).filter(f=>f.selected));
+  add((OPS.operations||[]).filter(f=>f.selected));
+  return set;
+}
+function tlHasTask(f,set){
+  if(!f.flight)return false;
+  if(set.has(f.flight))return true;
+  if(shouldInclude(f.flight,f.handler))return true;                 // crew-bus
+  if(f.type==='arr')return isOpsDefault({handler:f.handler,flight:f.flight});   // opération
+  return (PARAMS.catering||[]).some(p=>f.flight.startsWith(p));     // catering
+}
+
 // Associe chaque arrivée au premier départ suivant de la même immatriculation (max 36 h)
 function tlBuildSegs(flights){
   const byReg={},segs=[];
@@ -65,36 +83,38 @@ function tlHHMM(dt){return pad2(dt.getHours())+':'+pad2(dt.getMinutes());}
 function renderTimeline(){
   const v=tlView();
   const win=shiftDateWindow(v.date,v.shift);
-  const wStart=new Date(win.start.getTime()-2*3600000);   // marge de 2 h de chaque côté du shift
-  const wEnd=new Date(win.end.getTime()+2*3600000);
-  const WD=(wEnd-wStart)/60000;                           // 720 min
+  const wStart=new Date(win.start.getTime()-TL_MARGIN*3600000);   // marge de chaque côté du shift
+  const wEnd=new Date(win.end.getTime()+TL_MARGIN*3600000);
+  const WD=(wEnd-wStart)/60000;                           // 960 min = 16 h
   const pct=dt=>((dt-wStart)/60000)/WD*100;
 
   // En-tête : shift affiché
   const cur=currentShift();
   const isCur=v.date===cur.date&&v.shift===cur.shift;
   const [yy,mm,dd]=v.date.split('-').map(Number);
-  const dayTxt=new Date(yy,mm-1,dd).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'});
+  const dayTxt=new Date(yy,mm-1,dd).toLocaleDateString('fr-BE',{weekday:'short',day:'numeric',month:'short'});
   const nameEl=document.getElementById('vsName');
   if(!nameEl)return;
   nameEl.innerHTML=v.shift+(isCur?' <i class="vs-live-tag">EN COURS</i>':'');
   document.getElementById('vsSub').textContent=TL_LABEL[v.shift]+' · '+dayTxt;
   document.getElementById('vsNow').style.display=isCur?'none':'inline-flex';
 
-  const inner=document.getElementById('tlInner'),cnt=document.getElementById('tlCount'),leg=document.getElementById('tlLegend');
+  const inner=document.getElementById('tlInner'),leg=document.getElementById('tlLegend');
   if(!FIDS_RAW){
-    inner.innerHTML='<div class="tl-empty">Chargement du FIDS…</div>';cnt.textContent='';leg.innerHTML='';return;
+    inner.innerHTML='<div class="tl-empty">Chargement du FIDS…</div>';leg.innerHTML='';return;
   }
 
+  const tset=tlTaskSet();
   const segs=tlBuildSegs(tlRawFlights()).filter(s=>{
+    if(!((s.arr&&tlHasTask(s.arr,tset))||(s.dep&&tlHasTask(s.dep,tset))))return false;
     if(s.arr&&s.dep)return s.arr.dt<wEnd&&s.dep.dt>wStart;
     const t=(s.arr||s.dep).dt;return t>=wStart&&t<wEnd;
   });
   segs.sort((a,b)=>((a.arr||a.dep).dt)-((b.arr||b.dep).dt));
 
   let axisH='',gridH='';
-  for(let i=0;i<=12;i+=2){
-    const p=(i/12)*100,t=new Date(wStart.getTime()+i*3600000);
+  for(let i=0;i<=WD/60;i+=2){
+    const p=(i*60/WD)*100,t=new Date(wStart.getTime()+i*3600000);
     axisH+=`<div class="tl-tick" style="left:${p}%">${tlHHMM(t)}</div>`;
     gridH+=`<div class="tl-gridln" style="left:${p}%"></div>`;
   }
@@ -104,13 +124,12 @@ function renderTimeline(){
   for(const s of segs){
     const h=(s.arr&&s.arr.handler)||(s.dep&&s.dep.handler)||'';
     const col=tlColor(h);seen[h||'?']=col;
-    const flts=[s.arr&&s.arr.flight,s.dep&&s.dep.flight].filter(Boolean).join(' → ');
-    const lbl=`<div class="tl-reg-lbl">${esc(s.reg||'—')}<span class="tl-flt-lbl">${esc(flts)}</span></div>`;
+    const lbl=`<div class="tl-reg-lbl">${esc(s.reg||'—')}</div>`;
     let bar='';
     if(s.arr&&s.dep){
       const l=Math.max(0,pct(s.arr.dt)),r=Math.min(100,pct(s.dep.dt)),w=r-l;
       if(w<=0)continue;
-      const t=w>9?`<span class="tl-bar-lbl">${tlHHMM(s.arr.dt)}–${tlHHMM(s.dep.dt)}</span>`:'';
+      const t=w>14?`<span class="tl-bar-lbl">${tlHHMM(s.arr.dt)}–${tlHHMM(s.dep.dt)}</span>`:'';
       bar=`<div class="tl-bar" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;background:${col}" title="${esc(s.reg)} au sol ${tlHHMM(s.arr.dt)} → ${tlHHMM(s.dep.dt)}">${t}</div>`;
     }else if(s.arr){
       const l=Math.max(0,pct(s.arr.dt)),w=Math.min(15,100-l);
@@ -123,18 +142,12 @@ function renderTimeline(){
   }
 
   if(!rowsH){
-    inner.innerHTML='<div class="tl-empty">Aucun vol du FIDS sur cette période.</div>';
-    cnt.textContent='';leg.innerHTML='';return;
+    inner.innerHTML='<div class="tl-empty">Aucun avion avec une tâche sur cette période.</div>';
+    leg.innerHTML='';return;
   }
   // Trait « maintenant » si le moment actuel est dans la fenêtre
   const now=new Date();let nowH='';
   if(now>=wStart&&now<wEnd)nowH=`<div class="tl-now" style="--p:${pct(now).toFixed(2)}"></div>`;
   inner.innerHTML=`<div class="tl-axis-row">${axisH}</div>${rowsH}${nowH}`;
-  const key=v.date+v.shift;
-  if(key!==_tlKey&&inner.parentElement.clientWidth>0){
-    _tlKey=key;const sc=inner.parentElement;
-    sc.scrollLeft=Math.max(0,(inner.scrollWidth-90)*bandL/100);   // début du shift à gauche de l'écran
-  }
-  cnt.textContent=segs.length+' ligne(s) · FIDS '+tlHHMM(FIDS_RAW.at);
-  leg.innerHTML=Object.entries(seen).map(([h,c])=>`<span class="tl-lg"><i style="background:${c}"></i>${esc(h==='?'?'Sans handler':h)}</span>`).join('');
+  leg.innerHTML=Object.entries(seen).map(([h,c])=>`<span class="tl-lg"><i style="background:${c}"></i>${esc(h==='?'?'Sans handler':h)}</span>`).join('')+`<span class="tl-cnt">${segs.length} avion(s) · FIDS ${tlHHMM(FIDS_RAW.at)}</span>`;
 }

@@ -119,9 +119,29 @@ input.ed-f{font-size:13px;font-weight:700;color:#e3e3e8}
 /* Menu des panneaux (ordinateur) */
 .desk-nav{display:none}
 @media(min-width:700px){
-  .desk-nav{display:flex;gap:6px;max-width:1100px;margin:10px auto 0}
-  .dnav-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid var(--line,#363940);border-radius:999px;background:transparent;color:#c4c7cc;font-family:var(--f-b);font-weight:600;font-size:15px;cursor:pointer;transition:background .15s,color .15s}
+  /* Menu vertical fixe à gauche */
+  body{padding-left:216px}
+  .desk-nav{display:flex;flex-direction:column;gap:6px;position:fixed;left:14px;top:92px;width:190px;margin:0;z-index:90}
+  .dnav-btn{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:50px;padding:0 18px;border:1px solid var(--line,#363940);border-radius:999px;background:transparent;color:#c4c7cc;font-family:var(--f-b);font-weight:600;font-size:15px;cursor:pointer;transition:background .15s,color .15s}
   .dnav-btn:hover{background:var(--field,#2a2b31);color:#fff}
   .dnav-btn.active{background:var(--tone,#2b3a55);color:var(--blue,#8ab4f8);border-color:transparent}
   .dnav-btn svg{width:20px;height:20px}
 }
+
+/* Sélection date + shift sur une seule ligne */
+.shift-line{display:flex;align-items:center;gap:10px;padding:10px 12px!important;border-radius:999px!important}
+.shift-line .date-nav{flex:0 0 auto;gap:4px;align-items:center}
+#s0 .shift-line .dn-btn{width:34px;height:34px;font-size:20px;padding:0 0 2px}
+#s0 .shift-line input[type=date]{width:128px;flex:none;padding:8px 6px 8px 32px;font-size:13px;border-radius:18px;background-position:9px center;background-size:16px}
+.shift-line .sgrid{flex:1;min-width:0;padding:3px;border-radius:22px;gap:2px}
+.shift-line .sbtn{padding:8px 2px;font-size:13px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:6px}
+.shift-line .sbtn span{display:none;margin:0;font-size:10px}
+@media(min-width:700px){.shift-line .sbtn span{display:inline}.shift-line{max-width:620px}}
+@media(max-width:420px){
+  #pMain .sec{padding-left:10px;padding-right:10px}
+  .shift-line{gap:6px;padding:8px!important}
+  #s0 .shift-line input[type=date]{width:104px;font-size:12px;padding:8px 4px;text-align:center;background-image:none}
+  #s0 .shift-line .dn-btn{width:28px;height:28px}
+  .shift-line .sbtn{font-size:12px;letter-spacing:0}
+}
+#pMain #s0{padding-bottom:0}#pMain #s2{padding-top:6px}

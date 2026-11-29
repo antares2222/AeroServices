@@ -1,4 +1,4 @@
-// ── PANNEAUX : 1 Temps sol · 2 Crew-bus & Opération (défaut) · 3 Shift report · 4 Paramètres ──
+// ── PANNEAUX : 1 Timeline · 2 Crew-bus & Opération (défaut) · 3 Shift report · 4 Paramètres ──
 // Même navigation sur téléphone (barre du bas) et ordinateur (menu sous l'en-tête).
 const PANELS={tl:'pTl',main:'pMain',report:'pReport',settings:'pSettings'};
 let curPanel='main';

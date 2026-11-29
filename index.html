@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111214">
 <title>AeroServices — Dispatch</title>
-<link rel="stylesheet" href="css/base.css?v=20261129b">
-<link rel="stylesheet" href="css/components.css?v=20261129b">
-<link rel="stylesheet" href="css/print.css?v=20261129b">
-<link rel="stylesheet" href="css/timeline.css?v=20261129b">
-<link rel="stylesheet" href="css/workorder.css?v=20261129b">
-<link rel="stylesheet" href="css/theme.css?v=20261129b">
+<link rel="stylesheet" href="css/base.css?v=20261129c">
+<link rel="stylesheet" href="css/components.css?v=20261129c">
+<link rel="stylesheet" href="css/print.css?v=20261129c">
+<link rel="stylesheet" href="css/timeline.css?v=20261129c">
+<link rel="stylesheet" href="css/workorder.css?v=20261129c">
+<link rel="stylesheet" href="css/theme.css?v=20261129c">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
       <button class="icon-btn" onclick="showPanel('settings')" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <div class="desk-nav" id="deskNav">
-      <button class="dnav-btn" data-panel="tl" onclick="showPanel('tl')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><span>Temps sol</span></button>
+      <button class="dnav-btn" data-panel="tl" onclick="showPanel('tl')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><span>Timeline</span></button>
       <button class="dnav-btn active" data-panel="main" onclick="showPanel('main')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg><span>Crew-bus & Ops</span></button>
       <button class="dnav-btn" data-panel="report" onclick="showPanel('report')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg><span>Shift report</span></button>
       <button class="dnav-btn" data-panel="settings" onclick="showPanel('settings')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Paramètres</span></button>
@@ -37,18 +37,16 @@
 <!-- ═══ PANNEAU 1 : TEMPS SOL (FIDS complet, shift affiché automatiquement) ═══ -->
 <div class="panel" id="pTl" hidden>
   <div class="sec">
-    <div class="lbl">TEMPS SOL PAR AVION</div>
-    <div class="vs-bar">
-      <button class="vs-btn" onclick="viewShiftMove(-1)" aria-label="Shift précédent"><span>‹</span><b>Shift avant</b></button>
-      <div class="vs-cur">
-        <div class="vs-name" id="vsName">—</div>
-        <div class="vs-sub" id="vsSub"></div>
-      </div>
-      <button class="vs-btn" onclick="viewShiftMove(1)" aria-label="Shift suivant"><b>Shift après</b><span>›</span></button>
-    </div>
-    <div class="vs-live"><button class="vs-now" id="vsNow" onclick="viewShiftNow()">Revenir au shift actuel</button><span id="tlCount"></span></div>
     <div id="tlSection" class="tl-section">
       <div class="tl-card">
+        <div class="tl-top">
+          <button class="tl-arrow" onclick="viewShiftMove(-1)" aria-label="Shift avant">‹</button>
+          <div class="tl-cur">
+            <div class="tl-cur-l1"><span id="vsName">—</span><button class="vs-now" id="vsNow" onclick="viewShiftNow()" aria-label="Revenir au shift actuel">Actuel</button></div>
+            <div class="vs-sub" id="vsSub"></div>
+          </div>
+          <button class="tl-arrow" onclick="viewShiftMove(1)" aria-label="Shift après">›</button>
+        </div>
         <div class="tl-scroll"><div id="tlInner" class="tl-inner"></div></div>
         <div class="tl-legend" id="tlLegend"></div>
       </div>
@@ -68,23 +66,16 @@
 <div class="panel" id="pMain">
 <!-- ═══ SECTION 1 : SHIFT + FIDS ═══ -->
 <div class="sec" id="s0">
-  <div class="lbl">SHIFT DE TRAVAIL</div>
-  <div class="card">
-    <div style="margin-bottom:12px">
-      <label>DATE</label>
-      <div class="date-nav">
-        <button class="dn-btn" onclick="shiftDay(-1)" aria-label="Jour précédent">‹</button>
-        <input type="date" id="sDate" onchange="onDateChange()">
-        <button class="dn-btn" onclick="shiftDay(1)" aria-label="Jour suivant">›</button>
-      </div>
+  <div class="card shift-line">
+    <div class="date-nav">
+      <button class="dn-btn" onclick="shiftDay(-1)" aria-label="Jour précédent">‹</button>
+      <input type="date" id="sDate" onchange="onDateChange()" aria-label="Date">
+      <button class="dn-btn" onclick="shiftDay(1)" aria-label="Jour suivant">›</button>
     </div>
-    <div>
-      <label>SHIFT</label>
-      <div class="sgrid">
-        <button class="sbtn" id="bE" onclick="selShift('EARLY',this)">EARLY<span>06:00–14:00</span></button>
-        <button class="sbtn" id="bL" onclick="selShift('LATE',this)">LATE<span>14:00–22:00</span></button>
-        <button class="sbtn sel" id="bN" onclick="selShift('NIGHT',this)">NIGHT<span>22:00–06:00</span></button>
-      </div>
+    <div class="sgrid">
+      <button class="sbtn" id="bE" onclick="selShift('EARLY',this)" title="06:00–14:00">EARLY<span>06–14</span></button>
+      <button class="sbtn" id="bL" onclick="selShift('LATE',this)" title="14:00–22:00">LATE<span>14–22</span></button>
+      <button class="sbtn sel" id="bN" onclick="selShift('NIGHT',this)" title="22:00–06:00">NIGHT<span>22–06</span></button>
     </div>
   </div>
 
@@ -94,7 +85,6 @@
 
 <!-- ═══ SECTION 3 : VÉRIFICATION CREW-BUS ═══ -->
 <div class="sec" id="s2">
-  <div class="lbl">VÉRIFICATION CREW-BUS</div>
   <div class="card">
     <div class="fhdr">
       <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px">VOLS SÉLECTIONNÉS</div>
@@ -164,7 +154,6 @@
 
 <!-- ═══ SECTION 4 : VÉRIFICATION OPÉRATION ═══ -->
 <div class="sec" id="s3">
-  <div class="lbl">VÉRIFICATION OPÉRATION</div>
   <div class="ops-grid" id="opsGrid">
   <div class="card">
     <div class="fhdr" style="margin-bottom:10px">
@@ -450,24 +439,24 @@
   </table>
 </div>
 
-<script src="js/config.js?v=20261129b"></script>
-<script src="js/settings.js?v=20261129b"></script>
-<script src="js/core.js?v=20261129b"></script>
-<script src="js/fids.js?v=20261129b"></script>
-<script src="js/crewbus.js?v=20261129b"></script>
-<script src="js/ops.js?v=20261129b"></script>
-<script src="js/wo-logo.js?v=20261129b"></script>
-<script src="js/workorder.js?v=20261129b"></script>
-<script src="js/wo-settings.js?v=20261129b"></script>
-<script src="js/timeline.js?v=20261129b"></script>
-<script src="js/nav.js?v=20261129b"></script>
-<script src="js/sync.js?v=20261129b"></script>
-<script src="js/init.js?v=20261129b"></script>
+<script src="js/config.js?v=20261129c"></script>
+<script src="js/settings.js?v=20261129c"></script>
+<script src="js/core.js?v=20261129c"></script>
+<script src="js/fids.js?v=20261129c"></script>
+<script src="js/crewbus.js?v=20261129c"></script>
+<script src="js/ops.js?v=20261129c"></script>
+<script src="js/wo-logo.js?v=20261129c"></script>
+<script src="js/workorder.js?v=20261129c"></script>
+<script src="js/wo-settings.js?v=20261129c"></script>
+<script src="js/timeline.js?v=20261129c"></script>
+<script src="js/nav.js?v=20261129c"></script>
+<script src="js/sync.js?v=20261129c"></script>
+<script src="js/init.js?v=20261129c"></script>
 
 <!-- ═══ NAV MOBILE (bas d'écran, visible uniquement sur mobile) ═══ -->
 <nav id="mobileNav">
   <div class="mnav-row">
-    <button class="mnav-btn" data-panel="tl" onclick="showPanel('tl')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span>Temps sol</button>
+    <button class="mnav-btn" data-panel="tl" onclick="showPanel('tl')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span>Timeline</button>
     <button class="mnav-btn active" data-panel="main" onclick="showPanel('main')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>Crew-bus</button>
     <button class="mnav-btn" data-panel="report" onclick="showPanel('report')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></span>Shift report</button>
     <button class="mnav-btn" data-panel="settings" onclick="showPanel('settings')"><span class="mnav-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>Paramètres</button>

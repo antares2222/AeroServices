@@ -49,7 +49,7 @@ function setFidsStatus(msg,color){
 
 // opts : {merge:true} = synchro (garde sélections, éditions, vols manuels) ;
 //        {silent:true} = synchro automatique (pas de message de chargement, ni d'erreur bloquante) ;
-var FIDS_RAW=null;   // données FIDS brutes (tous les vols) — alimentent le panneau Temps sol
+var FIDS_RAW=null;   // données FIDS brutes (tous les vols) — alimentent le panneau Timeline
 let _fidsLoading=false;
 async function loadFromFids(opts){
   opts=opts||{};
