@@ -24,8 +24,21 @@ function viewShiftMove(delta){
   if(i<0){i=2;dd-=1;}else if(i>2){i=0;dd+=1;}   // NIGHT d = 22:00 d → 06:00 d+1
   TLV={auto:false,date:ymd(new Date(y,m-1,dd)),shift:TL_SHIFTS[i]};
   renderTimeline();
+  tlSlide(delta);
 }
-function viewShiftNow(){TLV.auto=true;renderTimeline();}
+// Glissement doux du tableau : le nouveau shift arrive de la droite (après) ou de la gauche (avant)
+function tlSlide(dir){
+  const el=document.getElementById('tlInner');
+  if(!el||!el.animate)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  el.animate([{transform:`translateX(${dir>0?48:-48}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:320,easing:'cubic-bezier(.22,.8,.3,1)'});
+}
+function viewShiftNow(){
+  const before=tlView(),b=before.date+before.shift;
+  TLV.auto=true;renderTimeline();
+  const c=currentShift();const n=c.date+c.shift;
+  if(n!==b)tlSlide(n>b?1:-1);
+}
 
 // Tous les vols du FIDS (toutes sociétés de handling) avec leur date/heure locale réelle
 function tlRawFlights(){
