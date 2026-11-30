@@ -4,7 +4,7 @@
 .tl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .tl-title{font-family:var(--f-d);font-size:12px;letter-spacing:2px;color:#9aa0a6}
 .tl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px 6px}
-.tl-inner{--lw:72px;position:relative}
+.tl-inner{--lw:0px;position:relative}
 .tl-axis-row{display:flex;height:22px;margin-left:var(--lw);position:relative;border-bottom:1px solid #363940;margin-bottom:1px}
 .tl-tick{position:absolute;font-size:11px;color:#9aa0a6;font-family:var(--f-m);transform:translateX(-50%);top:4px;user-select:none}
 .tl-aircraft-row{display:flex;align-items:center;min-height:32px;border-bottom:1px solid rgba(54,57,64,.5)}
@@ -45,3 +45,32 @@
   .tl-tick:nth-child(even){display:none}
 }
 .tl-tick:last-child{transform:translateX(-100%)}
+
+/* Groupes par handler + lignes partagées */
+.tl-grp{margin-top:6px}
+.tl-grp-h{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 6px;border:none;background:transparent;color:#e3e3e8;font-family:var(--f-b);font-size:14px;cursor:pointer;text-align:left}
+.tl-grp-h b{font-weight:800;letter-spacing:.04em}
+.tl-grp-dot{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+.tl-grp-n{font-family:var(--f-m);font-size:11px;color:#9aa0a6}
+.tl-chev{margin-left:auto;color:#9aa0a6;transition:transform .15s}
+.tl-grp.closed .tl-chev{transform:rotate(-90deg)}
+.tl-lanes{border-top:1px solid #363940}
+.tl-lane{position:relative;height:36px;border-bottom:1px solid #2a2d34}
+.tl-lane .tl-bar{position:absolute;top:4px;height:28px;border:none;border-radius:7px;padding:0 4px;display:flex;align-items:center;justify-content:center;cursor:pointer;min-width:0;overflow:hidden;z-index:2}
+.tl-lane .tl-bar.sel{outline:2px solid #fff;outline-offset:1px;z-index:3}
+.tl-lane .tl-bar-lbl{font-size:11px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.tl-axis-row{margin-left:0}
+
+/* Fiche de l'avion touché */
+.tl-detail{position:fixed;z-index:120;left:50%;transform:translateX(-50%);bottom:84px;width:min(440px,calc(100% - 24px));background:#2a2d34;border:1px solid #4a4e57;border-radius:20px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.tl-detail[hidden]{display:none}
+.tl-d-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:none;border-radius:50%;background:#363940;color:#e3e3e8;font-size:15px;cursor:pointer}
+.tl-d-reg{display:flex;align-items:center;gap:10px;font-family:var(--f-m);font-weight:700;font-size:18px;color:#fff;padding-right:40px}
+.tl-d-reg i{width:12px;height:12px;border-radius:4px}
+.tl-d-reg span{font-size:12px;font-weight:400;color:#c4c7cc}
+.tl-d-times{display:flex;gap:28px;margin-top:10px}
+.tl-d-times small{display:block;font-size:10px;letter-spacing:.08em;color:#9aa0a6}
+.tl-d-times b{font-family:var(--f-m);font-size:26px;color:#fff}
+.tl-d-dur{margin-top:6px;font-size:12px;color:#c4c7cc;font-family:var(--f-m)}
+@media(min-width:700px){.tl-detail{bottom:24px}}
+.tl-tick:first-child{transform:none}

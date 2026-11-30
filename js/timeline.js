@@ -34,7 +34,7 @@ function tlRawFlights(){
   const mk=(f,type,iso)=>{
     const dt=fidsIsoToLocalDate(iso);if(!dt)return;
     out.push({type,dt,flight:(f.flightNumber||f.flightPax||'').toUpperCase().trim(),
-      reg:(f.aircraftRegistration||'').toUpperCase().trim(),handler:(f.handler||'').toUpperCase().trim()});
+      reg:(f.aircraftRegistration||'').toUpperCase().trim(),handler:(f.handler||'').toUpperCase().trim(),stand:(f.stand||'').trim()});
   };
   for(const f of FIDS_RAW.arr||[])mk(f,'arr',f.aTx||f.eTx||f.sTx);
   for(const f of FIDS_RAW.dep||[])mk(f,'dep',f.eTx||f.sTx);
@@ -99,6 +99,7 @@ function renderTimeline(){
   document.getElementById('vsSub').textContent=TL_LABEL[v.shift]+' · '+dayTxt;
   document.getElementById('vsNow').style.display=isCur?'none':'inline-flex';
 
+  tlItems=[];
   const inner=document.getElementById('tlInner'),leg=document.getElementById('tlLegend');
   if(!FIDS_RAW){
     inner.innerHTML='<div class="tl-empty">Chargement du FIDS…</div>';leg.innerHTML='';return;
@@ -119,35 +120,105 @@ function renderTimeline(){
     gridH+=`<div class="tl-gridln" style="left:${p}%"></div>`;
   }
   const bandL=pct(win.start),bandW=pct(win.end)-bandL;
+  const trackW=Math.max(inner.clientWidth,300);            // largeur utile (px) pour décider des étiquettes
+  const minOne=Math.min(30,Math.max(7,34/trackW*100));       // largeur d'une barre « un seul vol » (%)
 
-  let rowsH='';const seen={};
-  for(const s of segs){
-    const h=(s.arr&&s.arr.handler)||(s.dep&&s.dep.handler)||'';
-    const col=tlColor(h);seen[h||'?']=col;
-    const lbl=`<div class="tl-reg-lbl">${esc(s.reg||'—')}</div>`;
-    let bar='';
-    if(s.arr&&s.dep){
-      const l=Math.max(0,pct(s.arr.dt)),r=Math.min(100,pct(s.dep.dt)),w=r-l;
-      if(w<=0)continue;
-      const t=w>14?`<span class="tl-bar-lbl">${tlHHMM(s.arr.dt)}–${tlHHMM(s.dep.dt)}</span>`:'';
-      bar=`<div class="tl-bar" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;background:${col}" title="${esc(s.reg)} au sol ${tlHHMM(s.arr.dt)} → ${tlHHMM(s.dep.dt)}">${t}</div>`;
-    }else if(s.arr){
-      const l=Math.max(0,pct(s.arr.dt)),w=Math.min(15,100-l);
-      bar=`<div class="tl-bar" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;background:linear-gradient(to right,${col} 0%,transparent 100%)" title="${esc(s.reg)} ARR ${tlHHMM(s.arr.dt)}"><span class="tl-bar-lbl">${tlHHMM(s.arr.dt)}</span></div>`;
-    }else{
-      const r=Math.min(100,pct(s.dep.dt)),l=Math.max(0,r-15);
-      bar=`<div class="tl-bar" style="left:${l.toFixed(2)}%;width:${(r-l).toFixed(2)}%;background:linear-gradient(to left,${col} 0%,transparent 100%);justify-content:flex-end" title="${esc(s.reg)} DEP ${tlHHMM(s.dep.dt)}"><span class="tl-bar-lbl">${tlHHMM(s.dep.dt)}</span></div>`;
+  // 1. Étendue dessinée de chaque avion (%)
+  const items=[];
+  for(const sg of segs){
+    const h=(sg.arr&&sg.arr.handler)||(sg.dep&&sg.dep.handler)||'';
+    let l,r,kind;
+    if(sg.arr&&sg.dep){l=Math.max(0,pct(sg.arr.dt));r=Math.min(100,pct(sg.dep.dt));kind='both';}
+    else if(sg.arr){l=Math.max(0,pct(sg.arr.dt));r=Math.min(100,l+minOne);kind='arr';}
+    else{r=Math.min(100,pct(sg.dep.dt));l=Math.max(0,r-minOne);kind='dep';}
+    if(r-l<=0.2)continue;
+    items.push({sg,h,l,r,kind,col:tlColor(h),grp:tlGroupOf(h)});
+  }
+
+  // 2. Regroupement par handler, puis rangement de plusieurs avions sur une même ligne
+  let html='',seen={};
+  const collapsed=tlCollapsed();
+  TL_GROUPS.forEach(g=>{
+    const list=items.filter(it=>it.grp===g.k).sort((a,b)=>a.l-b.l);
+    if(!list.length)return;
+    const lanes=[];
+    for(const it of list){
+      const gap=2.5/trackW*100*4;                      // petit espace entre deux avions d'une même ligne
+      let ln=lanes.find(L=>L.end+gap<=it.l);
+      if(!ln){ln={end:0,its:[]};lanes.push(ln);}
+      ln.its.push(it);ln.end=it.r;
     }
-    rowsH+=`<div class="tl-aircraft-row">${lbl}<div class="tl-track"><div class="tl-shift-band" style="left:${bandL.toFixed(2)}%;width:${bandW.toFixed(2)}%"></div>${gridH}${bar}</div></div>`;
-  }
+    const isCol=collapsed.has(g.k);
+    html+=`<div class="tl-grp${isCol?' closed':''}"><button class="tl-grp-h" onclick="tlToggleGrp('${g.k}')" aria-expanded="${!isCol}">
+      <i class="tl-grp-dot" style="background:${g.c}"></i><b>${g.n}</b><span class="tl-grp-n">${list.length} avion${list.length>1?'s':''}</span><span class="tl-chev">▾</span></button>`;
+    if(!isCol){
+      html+='<div class="tl-lanes">';
+      for(const ln of lanes){
+        let bars='';
+        for(const it of ln.its){
+          const w=it.r-it.l,px=w/100*trackW,reg=it.sg.reg||'';
+          const txt=!reg?'':px>=74?reg:px>=40?reg.slice(-3):'';
+          if(g.k==='OTH')seen[it.h||'?']=it.col;
+          const bg=it.kind==='both'?it.col:it.kind==='arr'?`linear-gradient(to right,${it.col} 0%,${it.col} 55%,transparent 100%)`:`linear-gradient(to left,${it.col} 0%,${it.col} 55%,transparent 100%)`;
+          const idx=tlItems.length;tlItems.push(it);
+          bars+=`<button class="tl-bar${it.sg.reg&&it.sg.reg===TL_SEL?' sel':''}" style="left:${it.l.toFixed(2)}%;width:${w.toFixed(2)}%;background:${bg}" onclick="tlPick(${idx})" aria-label="${esc(reg||'Avion')}">${txt?`<span class="tl-bar-lbl">${esc(txt)}</span>`:''}</button>`;
+        }
+        html+=`<div class="tl-lane"><div class="tl-shift-band" style="left:${bandL.toFixed(2)}%;width:${bandW.toFixed(2)}%"></div>${gridH}${bars}</div>`;
+      }
+      html+='</div>';
+    }
+    html+='</div>';
+  });
 
-  if(!rowsH){
+  if(!items.length){
     inner.innerHTML='<div class="tl-empty">Aucun avion avec une tâche sur cette période.</div>';
-    leg.innerHTML='';return;
+    leg.innerHTML='';tlHideDetail();return;
   }
-  // Trait « maintenant » si le moment actuel est dans la fenêtre
   const now=new Date();let nowH='';
   if(now>=wStart&&now<wEnd)nowH=`<div class="tl-now" style="--p:${pct(now).toFixed(2)}"></div>`;
-  inner.innerHTML=`<div class="tl-axis-row">${axisH}</div>${rowsH}${nowH}`;
-  leg.innerHTML=Object.entries(seen).map(([h,c])=>`<span class="tl-lg"><i style="background:${c}"></i>${esc(h==='?'?'Sans handler':h)}</span>`).join('')+`<span class="tl-cnt">${segs.length} avion(s) · FIDS ${tlHHMM(FIDS_RAW.at)}</span>`;
+  inner.innerHTML=`<div class="tl-axis-row">${axisH}</div>${html}${nowH}`;
+  const legH=Object.entries(seen).map(([h,c])=>`<span class="tl-lg"><i style="background:${c}"></i>${esc(h==='?'?'Sans handler':h)}</span>`).join('');
+  leg.innerHTML=legH+`<span class="tl-cnt">${items.length} avion(s) · FIDS ${tlHHMM(FIDS_RAW.at)}</span>`;
+  // détail : on le garde si l'avion choisi est encore affiché
+  if(TL_SEL&&!items.some(it=>it.sg.reg===TL_SEL))tlHideDetail();
+}
+
+// ── Groupes par handler ──
+const TL_GROUPS=[
+  {k:'WFS',n:'WFS',c:'#2563eb'},
+  {k:'CHH',n:'CHH',c:'#7c3aed'},
+  {k:'SWP',n:'SWP',c:'#059669'},
+  {k:'SAL',n:'SAL (ex-Aviapartner)',c:'#d97706'},
+  {k:'OTH',n:'Autres',c:'#6b7280'}
+];
+function tlGroupOf(h){
+  h=(h||'').toUpperCase().trim();
+  return h==='WFS'?'WFS':h==='CHALLENGE'?'CHH':h==='SWISSPORT'?'SWP':(h==='SAL'||h==='AVIAPARTNER')?'SAL':'OTH';
+}
+function tlCollapsed(){try{return new Set(JSON.parse(localStorage.getItem('tl_collapsed')||'[]'));}catch(e){return new Set();}}
+function tlToggleGrp(k){
+  const c=tlCollapsed();c.has(k)?c.delete(k):c.add(k);
+  try{localStorage.setItem('tl_collapsed',JSON.stringify([...c]));}catch(e){}
+  renderTimeline();
+}
+
+// ── Toucher un avion : heures d'arrivée / départ ──
+let tlItems=[],TL_SEL=null;
+function tlPick(i){
+  const it=tlItems[i];if(!it)return;
+  if(TL_SEL&&TL_SEL===it.sg.reg){tlHideDetail();renderTimeline();return;}   // 2e toucher = fermer
+  TL_SEL=it.sg.reg||null;
+  const {arr,dep}=it.sg;
+  let dur='';
+  if(arr&&dep){const m=Math.round((dep.dt-arr.dt)/60000);dur=`<div class="tl-d-dur">${Math.floor(m/60)} h ${pad2(m%60)} au sol</div>`;}
+  const stand=(arr&&arr.stand)||(dep&&dep.stand)||'';
+  document.getElementById('tlDetail').innerHTML=
+    `<button class="tl-d-x" onclick="tlHideDetail();renderTimeline()" aria-label="Fermer">✕</button>
+     <div class="tl-d-reg"><i style="background:${it.col}"></i>${esc(it.sg.reg||'Sans immat.')}<span>${esc(hAbbr(it.h)||'—')}${stand?' · stand '+esc(stand):''}</span></div>
+     <div class="tl-d-times"><div><small>ARRIVÉE</small><b>${arr?tlHHMM(arr.dt):'—'}</b></div><div><small>DÉPART</small><b>${dep?tlHHMM(dep.dt):'—'}</b></div></div>${dur}`;
+  document.getElementById('tlDetail').hidden=false;
+  renderTimeline();
+}
+function tlHideDetail(){
+  TL_SEL=null;const d=document.getElementById('tlDetail');if(d){d.hidden=true;d.innerHTML='';}
 }
