@@ -297,13 +297,8 @@ function getTaskLabel(tasks){
   return list.join(' / ');
 }
 
-function genPDFOps(){
-  resetPrint();
-  // Sécurité : réinitialise l'état d'affichage avant de configurer la feuille OPS
-  document.getElementById('sheet').classList.remove('no-print');
-  document.getElementById('sheetOps').classList.remove('do-print');
-  document.getElementById('sheetWO').classList.remove('do-print');
-
+// Remplit la feuille Opération (#sheetOps) — utilisé par l'impression ET par le rapport de shift
+function fillOpsSheet(){
   // Catering rows
   const selCat=OPS.catering.filter(f=>f.selected).sort((a,b)=>chronoKey(a.eta)-chronoKey(b.eta));
   let catRows='';
@@ -353,6 +348,17 @@ function genPDFOps(){
     document.getElementById('shOps-fedex').innerHTML='';
     fedexBlock.style.display='none';
   }
+
+}
+
+function genPDFOps(){
+  resetPrint();
+  // Sécurité : réinitialise l'état d'affichage avant de configurer la feuille OPS
+  document.getElementById('sheet').classList.remove('no-print');
+  document.getElementById('sheetOps').classList.remove('do-print');
+  document.getElementById('sheetWO').classList.remove('do-print');
+
+  fillOpsSheet();
 
   // Affiche uniquement la feuille OPS — délai court pour laisser Safari iOS peindre le DOM
   document.getElementById('sheet').classList.add('no-print');

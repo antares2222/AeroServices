@@ -176,12 +176,8 @@ function renderPreview(){
 }
 
 // ── Generate PDF ──────────────────────────────────────────────────
-function genPDF(){
-  resetPrint();
-  // Sécurité : s'assure que la feuille OPS n'est pas restée affichée (bug iOS Safari)
-  document.getElementById('sheet').classList.remove('no-print');
-  document.getElementById('sheetOps').classList.remove('do-print');
-  document.getElementById('sheetWO').classList.remove('do-print');
+// Remplit la feuille crew-bus (#sheet) à partir de l'état courant — utilisé par l'impression ET par le rapport de shift
+function fillCrewSheet(){
   const dateVal=document.getElementById('sDate').value;
   const dl=dateVal?dateVal.split('-').reverse().join('/'):'—';
   document.getElementById('sh-date').textContent='Crew bus service   '+dl+'   '+S.shift;
@@ -262,6 +258,15 @@ function genPDF(){
     </tr>`;
   }
   document.getElementById('sh-bottom-rows').innerHTML=bottomRows;
+}
+
+function genPDF(){
+  resetPrint();
+  // Sécurité : s'assure que la feuille OPS n'est pas restée affichée (bug iOS Safari)
+  document.getElementById('sheet').classList.remove('no-print');
+  document.getElementById('sheetOps').classList.remove('do-print');
+  document.getElementById('sheetWO').classList.remove('do-print');
+  fillCrewSheet();
   setTimeout(()=>window.print(),50);
 }
 

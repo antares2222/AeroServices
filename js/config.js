@@ -35,6 +35,12 @@ const DEFAULT_PARAMS = {
   wo_handler_company:{WFS:'WFS',CHH:'LACHS',SWP:'SWP',FEDEX:'ASL'},
   wo_catering_company:{QTR:'QTR',ETH:'ETH',CB:'ABB'},
   wo_catering_default:"TRAVEL'IN",
+  // ── Rapport de shift (mail) ──
+  report_to:'',
+  report_cc:'',
+  report_subject:'Rapport de shift {shift} – {date}',
+  report_greeting:'Bonjour,',
+  report_closing:'Cordialement,',
 };
 
 function loadParams(){

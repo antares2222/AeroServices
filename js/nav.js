@@ -17,4 +17,5 @@ async function showPanel(name){
   document.querySelectorAll('[data-panel]').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));
   window.scrollTo(0,0);
   if(name==='tl'&&typeof renderTimeline==='function')renderTimeline();
+  if(name==='report'&&typeof renderReport==='function')renderReport();
 }
