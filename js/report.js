@@ -137,7 +137,8 @@ async function rpSheetPdf(kind){
 }
 
 // ── Données du rapport ──
-const RP={files:null,sig:'',busy:false,photos:{},manual:[],loaded:null};
+const RP={files:null,sig:'',busy:false,photos:{},manual:[],team:[],teamOpen:false,loaded:null};
+const RP_TEAMS=['Dispatch','Opération','Teamleader'];
 const rpPad=n=>String(n).padStart(2,'0');
 function rpCtx(){
   const dv=document.getElementById('sDate').value;
@@ -147,10 +148,10 @@ function rpLoadManual(){
   const c=rpCtx();
   if(RP.loaded===c.key)return;
   RP.loaded=c.key;
-  try{const o=JSON.parse(localStorage.getItem('report_manual_v1')||'{}');RP.manual=o.key===c.key?(o.items||[]):[];}catch(e){RP.manual=[];}
+  try{const o=JSON.parse(localStorage.getItem('report_manual_v1')||'{}');RP.manual=o.key===c.key?(o.items||[]):[];RP.team=o.key===c.key?(o.team||[]):[];}catch(e){RP.manual=[];RP.team=[];}
 }
 function rpSaveManual(){
-  try{localStorage.setItem('report_manual_v1',JSON.stringify({key:RP.loaded,items:RP.manual}));}catch(e){}
+  try{localStorage.setItem('report_manual_v1',JSON.stringify({key:RP.loaded,items:RP.manual,team:RP.team}));}catch(e){}
 }
 const rpByTime=(a,b)=>chronoKey(a.eta||a.time)-chronoKey(b.eta||b.time);
 function rpTaskText(t){return t==='FTS'?'FULL TRANSIT SERVICE (cleaning + toilet + water)':t;}
@@ -159,7 +160,20 @@ function rpAutoExtras(){
   return OPS.operations.filter(f=>f.selected&&!isAero(f.handler)&&!woRecognized(f)&&f.tasks&&(f.tasks.cleaning||f.tasks.toilet||f.tasks.water))
     .sort(rpByTime).map(f=>({id:'ops:'+(f._k||f._id),auto:true,label:getTaskLabel(f.tasks),sub:[f.reg,f.flight,f.time].filter(Boolean).join(' · '),reg:f.reg||''}));
 }
-function rpExtras(){rpLoadManual();return[...rpAutoExtras(),...RP.manual.map(x=>({...x,auto:false}))];}
+// Heure de départ (off block) d'un avion, retrouvée dans le FIDS autour du shift ; vide si introuvable
+const rpNormReg=r=>String(r||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function rpDepTime(reg){
+  try{
+    const k=rpNormReg(reg);if(!k||!FIDS_RAW)return'';
+    const win=shiftDateWindow(rpCtx().date,S.shift);
+    const lo=win.start.getTime()-2*3600000,hi=win.end.getTime()+3*3600000;
+    const c=(FIDS_RAW.dep||[]).filter(f=>rpNormReg(f.aircraftRegistration)===k)
+      .map(f=>fidsIsoToLocalDate(f.aTx||f.eTx||f.sTx)).filter(dt=>dt&&dt.getTime()>=lo&&dt.getTime()<=hi).sort((a,b)=>a-b);
+    return c.length?tlHHMM(c[0]):'';
+  }catch(e){return'';}
+}
+function rpDeicePlanes(x){return(x.planes||[]).map(r=>({reg:r,time:rpDepTime(r)}));}
+function rpExtras(){rpLoadManual();return[...rpAutoExtras(),...RP.manual.map(x=>({...x,auto:false,sub:x.kind==='deice'?rpDeicePlanes(x).map(p=>p.reg+(p.time?' '+p.time:'')).join(', '):x.sub}))];}
 function rpHandlingLines(){
   const all=[...S.arr,...S.dep],L=[];
   all.filter(f=>isAero(f.handler)).sort(rpByTime).forEach(f=>L.push(`${f.reg||'—'} (${f.flight}) — HANDLING AERO ${f.type==='arr'?'ARR':'DEP'} ${f.eta||f.time}`));
@@ -187,21 +201,27 @@ function rpSubject(){
   const c=rpCtx();
   return(PARAMS.report_subject||'Rapport de shift {shift} – {date}').replace(/\{shift\}/g,c.shift).replace(/\{date\}/g,c.dl);
 }
-function rpMailText(){
+function rpMailText(loose){
+  // loose = true pour le partage téléphone : chaque ligne de liste devient un paragraphe (sinon certaines applis de mail collent tout en un bloc)
   const c=rpCtx(),st=rpStats(),ex=rpExtras();
   const out=[(PARAMS.report_greeting||'Bonjour,'),'',`Voici le rapport du shift ${c.shift} du ${c.dl}.`,''];
+  if(RP.team.length)out.push(`ÉQUIPE : ${RP.team.join(' · ')}`,'');
+  const li=t=>{out.push('- '+t);if(loose)out.push('');};
   out.push(`CREW-BUS : ${st.arr+st.dep} (${st.arr} arrivée${st.arr>1?'s':''} · ${st.dep} départ${st.dep>1?'s':''})`);
   out.push('');
   out.push('HANDLING :');
-  if(st.handling.length)st.handling.forEach(l=>out.push('- '+l));else out.push('- aucun');
-  if(st.renting)out.push(`- WFS renting : ${st.renting} avion${st.renting>1?'s':''}`);
-  out.push('');
-  out.push(`OPÉRATIONS : ${st.ops} vol${st.ops>1?'s':''} · CATERING : ${st.cat} · FEDEX : ${st.fedex}`);
+  if(st.handling.length)st.handling.forEach(li);else li('aucun');
+  if(st.renting)li(`WFS renting : ${st.renting} avion${st.renting>1?'s':''}`);
+  if(!loose)out.push('');
+  out.push(`OPÉRATIONS : ${st.ops} vol${st.ops>1?'s':''} · CATERING : ${st.cat}`+(st.fedex?` · ASL 737 : ${st.fedex}`:''));
   out.push('');
   out.push('TÂCHES EXTRA :');
-  if(ex.length)ex.forEach(x=>out.push('- '+rpTaskText(x.label)+(x.sub?' — '+x.sub:'')+((RP.photos[x.id]||[]).length?` (${RP.photos[x.id].length} photo${RP.photos[x.id].length>1?'s':''})`:'')));
-  else out.push('- aucune');
-  out.push('');
+  if(ex.length)ex.forEach(x=>{
+    const n=(RP.photos[x.id]||[]).length,ph=n?` (${n} photo${n>1?'s':''})`:'';
+    li(x.auto?(x.sub?x.sub+' — ':'')+rpTaskText(x.label)+ph:rpTaskText(x.label)+(x.sub?' — '+x.sub:'')+ph);
+  });
+  else li('aucune');
+  if(!loose)out.push('');
   out.push('Les feuilles Crew-Bus et Opération sont en pièce jointe.');
   out.push('');
   out.push(PARAMS.report_closing||'Cordialement,');
@@ -212,7 +232,7 @@ function rpSignature(){
   return JSON.stringify([rpCtx().key,f(S.arr),f(S.dep),f(S.fedex),
     OPS.operations.filter(x=>x.selected).map(x=>x._id+JSON.stringify(x.tasks||{})+x.time+x.reg).join(','),
     OPS.catering.filter(x=>x.selected).map(x=>x._id+x.eta+x.reg).join(','),
-    rpExtras().map(x=>x.id+x.label+x.sub).join(','),rpPhotoCount()]);
+    rpExtras().map(x=>x.id+x.label+x.sub).join(','),RP.team.join(','),rpPhotoCount()]);
 }
 
 // ── Photos (redimensionnées, nommées d'après la tâche liée) ──
@@ -249,6 +269,24 @@ function rpRemovePhoto(id,i){
 }
 
 // ── Tâches extra manuelles ──
+function rpAddDeice(){
+  rpLoadManual();
+  if(!RP.manual.some(x=>x.kind==='deice'))RP.manual.push({id:'m:deice',label:'DE-ICING',kind:'deice',planes:[]});
+  rpSaveManual();renderReport();
+  setTimeout(()=>{const i=document.getElementById('rpDeiceReg');if(i)i.focus();},50);
+}
+function rpAddDeicePlane(){
+  const i=document.getElementById('rpDeiceReg');if(!i)return;
+  const reg=i.value.trim().toUpperCase().replace(/\s+/g,'');if(!reg)return i.focus();
+  const x=RP.manual.find(m=>m.kind==='deice');if(!x)return;
+  if(!x.planes.some(r=>rpNormReg(r)===rpNormReg(reg)))x.planes.push(reg);
+  rpSaveManual();renderReport();
+  setTimeout(()=>{const n=document.getElementById('rpDeiceReg');if(n)n.focus();},50);
+}
+function rpRemoveDeicePlane(i){
+  const x=RP.manual.find(m=>m.kind==='deice');if(!x)return;
+  x.planes.splice(i,1);rpSaveManual();renderReport();
+}
 function rpAddManual(){
   const lab=document.getElementById('rpNewLabel'),sub=document.getElementById('rpNewSub');
   const label=lab.value.trim().toUpperCase();if(!label)return lab.focus();
@@ -263,10 +301,16 @@ function rpRemoveManual(id){
   delete RP.photos[id];
   rpSaveManual();renderReport();
 }
+function rpToggleTeam(t){
+  rpLoadManual();
+  RP.team=RP.team.includes(t)?RP.team.filter(x=>x!==t):[...RP_TEAMS.filter(x=>x===t||RP.team.includes(x))];
+  rpSaveManual();renderReport();
+}
+function rpToggleTeamMenu(){RP.teamOpen=!RP.teamOpen;renderReport();}
 function rpReset(){
   if(!confirm('Effacer les tâches extra ajoutées à la main et les photos de ce rapport ?'))return;
   Object.values(RP.photos).flat().forEach(p=>{try{URL.revokeObjectURL(p.url);}catch(e){}});
-  RP.photos={};RP.manual=[];rpSaveManual();RP.files=null;renderReport();
+  RP.photos={};RP.manual=[];RP.team=[];rpSaveManual();RP.files=null;renderReport();
 }
 
 // ── Préparation et envoi ──
@@ -289,7 +333,7 @@ function rpCanShare(){
 }
 async function rpShare(){
   if(!RP.files)return;
-  try{await navigator.share({files:RP.files,title:rpSubject(),text:rpMailText()});}
+  try{await navigator.share({files:RP.files,title:rpSubject(),text:rpMailText(true)});}
   catch(e){if(e&&e.name!=='AbortError')alert('Partage impossible : '+(e.message||e));}
 }
 function rpDownload(){
@@ -317,27 +361,36 @@ function renderReport(){
   const root=document.getElementById('pReport');if(!root)return;
   const c=rpCtx(),st=rpStats(),ex=rpExtras();
   document.getElementById('rpTitle').innerHTML=`<b>${rpEsc(c.shift)}</b><span>${rpEsc(c.dl)}</span>`;
+  document.getElementById('rpTeam').innerHTML=`<button class="rp-teambtn${RP.team.length?' on':''}" onclick="rpToggleTeamMenu()" aria-expanded="${RP.teamOpen}"><em>${RP.team.length?'Équipe : '+rpEsc(RP.team.join(' · ')):'Sélectionner équipe'}</em><span>▾</span></button>`+
+    (RP.teamOpen?`<div class="rp-teammenu">${RP_TEAMS.map(t=>`<button class="rp-teamopt${RP.team.includes(t)?' on':''}" onclick="rpToggleTeam('${t}')"><i>${RP.team.includes(t)?'✓':''}</i>${t}</button>`).join('')}</div>`:'');
 
   const row=(k,v)=>`<div class="rp-row"><span>${k}</span><b>${v}</b></div>`;
   document.getElementById('rpSummary').innerHTML=
     row('Crew-bus',`${st.arr+st.dep} <small>(${st.arr} arr · ${st.dep} dép)</small>`)+
-    row('Opérations',st.ops)+row('Catering',st.cat)+row('FedEx',st.fedex)+row('Headset',st.hs)+
+    row('Opérations',st.ops)+row('Catering',st.cat)+(st.fedex?row('ASL 737',st.fedex):'')+row('Headset',st.hs)+(RP.team.length?row('Équipe',RP.team.join(' · ')):'')+
     `<div class="rp-sub">Handling</div>`+
     (st.handling.length?st.handling.map(l=>`<div class="rp-line">${rpEsc(l)}</div>`).join(''):'<div class="rp-line rp-none">Aucun</div>')+
     (st.renting?`<div class="rp-line">WFS renting : ${st.renting}</div>`:'');
 
+  const hasDeice=ex.some(x=>x.kind==='deice');
   document.getElementById('rpExtras').innerHTML=ex.length?ex.map(x=>{
     const ph=RP.photos[x.id]||[];
+    // Tâche venue d'Opération : avion / vol / heure en titre, tâche dessous (sans photo)
+    const top=x.auto?(x.sub||'—'):rpTaskText(x.label),bot=x.auto?rpTaskText(x.label):(x.kind==='deice'?'':x.sub);
+    const planes=x.kind==='deice'?`<div class="rp-chips">${rpDeicePlanes(x).map((p,i)=>`<span class="prefix-tag">${rpEsc(p.reg)}${p.time?` <small>${p.time}</small>`:''}<button onclick="rpRemoveDeicePlane(${i})" aria-label="Retirer">✕</button></span>`).join('')}</div>
+      <div class="rp-deice-add"><input type="text" id="rpDeiceReg" placeholder="Immatriculation (ex. OO-TBA)" maxlength="10" onkeydown="if(event.key==='Enter')rpAddDeicePlane()"><button class="rp-btn rp-primary" onclick="rpAddDeicePlane()">+ Avion</button></div>
+      <div class="rp-hint">L’heure de départ est ajoutée seule quand l’avion est trouvé dans le FIDS.</div>`:'';
     return`<div class="rp-ex">
       <div class="rp-ex-top">
-        <div class="rp-ex-txt"><div class="rp-ex-lab">${rpEsc(rpTaskText(x.label))}</div>${x.sub?`<div class="rp-ex-sub">${rpEsc(x.sub)}</div>`:''}</div>
+        <div class="rp-ex-txt"><div class="rp-ex-lab">${rpEsc(top)}</div>${bot?`<div class="rp-ex-sub">${rpEsc(bot)}</div>`:''}</div>
         ${x.auto?'<span class="rp-tag">Opération</span>':`<button class="rp-x" onclick="rpRemoveManual('${x.id}')" aria-label="Supprimer">✕</button>`}
-      </div>
-      <div class="rp-ph">
+      </div>${planes}
+      ${x.auto?'':`<div class="rp-ph">
         ${ph.map((p,i)=>`<div class="rp-th"><img src="${p.url}" alt=""><button onclick="rpRemovePhoto('${x.id}',${i})" aria-label="Retirer la photo">✕</button></div>`).join('')}
         <label class="rp-addph">📷 Photo<input type="file" accept="image/*" multiple onchange="rpAddPhotos('${x.id}',this)"></label>
-      </div>
+      </div>`}
     </div>`;}).join(''):'<div class="rp-none">Aucune tâche extra pour l’instant.</div>';
+  const dz=document.getElementById('rpDeiceBtn');if(dz)dz.style.display=hasDeice?'none':'';
 
   // Envoi
   const stale=RP.files&&RP.sig!==rpSignature();
@@ -359,6 +412,7 @@ function renderReport(){
         <div class="rp-hint">Prêt à ${rpPad(RP.at.getHours())}:${rpPad(RP.at.getMinutes())}. Sur ordinateur, glisse les PDF téléchargés dans le brouillon.</div>
         <button class="rp-btn rp-ghost" onclick="rpPrepare()">Préparer à nouveau</button>`;
   }
+  h+='<button class="rp-btn rp-ghost rp-danger" onclick="rpReset()">Nouveau rapport</button>';
   document.getElementById('rpSend').innerHTML=h;
 }
 

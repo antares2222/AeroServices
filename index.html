@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111214">
 <title>AeroServices — Dispatch</title>
-<link rel="stylesheet" href="css/base.css?v=20261130c">
-<link rel="stylesheet" href="css/components.css?v=20261130c">
-<link rel="stylesheet" href="css/print.css?v=20261130c">
-<link rel="stylesheet" href="css/timeline.css?v=20261130c">
-<link rel="stylesheet" href="css/report.css?v=20261130c">
-<link rel="stylesheet" href="css/workorder.css?v=20261130c">
-<link rel="stylesheet" href="css/theme.css?v=20261130c">
+<link rel="stylesheet" href="css/base.css?v=20261201a">
+<link rel="stylesheet" href="css/components.css?v=20261201a">
+<link rel="stylesheet" href="css/print.css?v=20261201a">
+<link rel="stylesheet" href="css/timeline.css?v=20261201a">
+<link rel="stylesheet" href="css/report.css?v=20261201a">
+<link rel="stylesheet" href="css/workorder.css?v=20261201a">
+<link rel="stylesheet" href="css/theme.css?v=20261201a">
 </head>
 <body>
 
@@ -58,12 +58,13 @@
 <div class="panel" id="pReport" hidden>
   <div class="sec rp-wrap">
     <div class="card rp-card">
-      <div class="rp-head"><div class="rp-title" id="rpTitle"></div><button class="rp-reset" onclick="rpReset()">Nouveau rapport</button></div>
+      <div class="rp-head"><div class="rp-title" id="rpTitle"></div><div class="rp-team" id="rpTeam"></div></div>
       <div id="rpSummary"></div>
     </div>
     <div class="card rp-card">
       <div class="rp-h">Tâches extra</div>
       <div id="rpExtras"></div>
+      <button class="rp-btn rp-deice" id="rpDeiceBtn" onclick="rpAddDeice()">❄ Ajouter un De-Icing</button>
       <div class="rp-add">
         <input type="text" id="rpNewLabel" placeholder="Tâche (ex. nettoyage bureau)" maxlength="60" onkeydown="if(event.key==='Enter')rpAddManual()">
         <input type="text" id="rpNewSub" placeholder="Avion / lieu (facultatif)" maxlength="40" onkeydown="if(event.key==='Enter')rpAddManual()">
@@ -456,20 +457,20 @@
   </table>
 </div>
 
-<script src="js/config.js?v=20261130c"></script>
-<script src="js/settings.js?v=20261130c"></script>
-<script src="js/core.js?v=20261130c"></script>
-<script src="js/fids.js?v=20261130c"></script>
-<script src="js/crewbus.js?v=20261130c"></script>
-<script src="js/ops.js?v=20261130c"></script>
-<script src="js/wo-logo.js?v=20261130c"></script>
-<script src="js/workorder.js?v=20261130c"></script>
-<script src="js/wo-settings.js?v=20261130c"></script>
-<script src="js/timeline.js?v=20261130c"></script>
-<script src="js/report.js?v=20261130c"></script>
-<script src="js/nav.js?v=20261130c"></script>
-<script src="js/sync.js?v=20261130c"></script>
-<script src="js/init.js?v=20261130c"></script>
+<script src="js/config.js?v=20261201a"></script>
+<script src="js/settings.js?v=20261201a"></script>
+<script src="js/core.js?v=20261201a"></script>
+<script src="js/fids.js?v=20261201a"></script>
+<script src="js/crewbus.js?v=20261201a"></script>
+<script src="js/ops.js?v=20261201a"></script>
+<script src="js/wo-logo.js?v=20261201a"></script>
+<script src="js/workorder.js?v=20261201a"></script>
+<script src="js/wo-settings.js?v=20261201a"></script>
+<script src="js/timeline.js?v=20261201a"></script>
+<script src="js/report.js?v=20261201a"></script>
+<script src="js/nav.js?v=20261201a"></script>
+<script src="js/sync.js?v=20261201a"></script>
+<script src="js/init.js?v=20261201a"></script>
 
 <!-- ═══ NAV MOBILE (bas d'écran, visible uniquement sur mobile) ═══ -->
 <nav id="mobileNav">
