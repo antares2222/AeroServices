@@ -137,8 +137,10 @@ async function rpSheetPdf(kind){
 }
 
 // ── Données du rapport ──
-const RP={files:null,sig:'',busy:false,photos:{},manual:[],team:[],teamOpen:false,loaded:null};
-const RP_TEAMS=['Dispatch','Opération','Teamleader'];
+const RP={files:null,sig:'',busy:false,photos:{},manual:[],team:{},teamOpen:false,loaded:null};
+const RP_TEAMS=[['d','Dispatch'],['o','Opération'],['t','Teamleader']];
+// Équipe : un ou plusieurs noms écrits librement dans chaque catégorie
+const rpTeamNames=()=>RP_TEAMS.map(([k,l])=>[l,(RP.team[k]||'').trim()]).filter(x=>x[1]);
 const rpPad=n=>String(n).padStart(2,'0');
 function rpCtx(){
   const dv=document.getElementById('sDate').value;
@@ -148,7 +150,7 @@ function rpLoadManual(){
   const c=rpCtx();
   if(RP.loaded===c.key)return;
   RP.loaded=c.key;
-  try{const o=JSON.parse(localStorage.getItem('report_manual_v1')||'{}');RP.manual=o.key===c.key?(o.items||[]):[];RP.team=o.key===c.key?(o.team||[]):[];}catch(e){RP.manual=[];RP.team=[];}
+  try{const o=JSON.parse(localStorage.getItem('report_manual_v1')||'{}');RP.manual=o.key===c.key?(o.items||[]):[];RP.team=(o.key===c.key&&o.team&&!Array.isArray(o.team))?o.team:{};}catch(e){RP.manual=[];RP.team={};}
 }
 function rpSaveManual(){
   try{localStorage.setItem('report_manual_v1',JSON.stringify({key:RP.loaded,items:RP.manual,team:RP.team}));}catch(e){}
@@ -205,7 +207,8 @@ function rpMailText(loose){
   // loose = true pour le partage téléphone : chaque ligne de liste devient un paragraphe (sinon certaines applis de mail collent tout en un bloc)
   const c=rpCtx(),st=rpStats(),ex=rpExtras();
   const out=[(PARAMS.report_greeting||'Bonjour,'),'',`Voici le rapport du shift ${c.shift} du ${c.dl}.`,''];
-  if(RP.team.length)out.push(`ÉQUIPE : ${RP.team.join(' · ')}`,'');
+  const tn=rpTeamNames();
+  if(tn.length){out.push('ÉQUIPE :');tn.forEach(([l,n])=>{out.push(`${l} : ${n}`);if(loose)out.push('');});if(!loose)out.push('');}
   const li=t=>{out.push('- '+t);if(loose)out.push('');};
   out.push(`CREW-BUS : ${st.arr+st.dep} (${st.arr} arrivée${st.arr>1?'s':''} · ${st.dep} départ${st.dep>1?'s':''})`);
   out.push('');
@@ -232,7 +235,7 @@ function rpSignature(){
   return JSON.stringify([rpCtx().key,f(S.arr),f(S.dep),f(S.fedex),
     OPS.operations.filter(x=>x.selected).map(x=>x._id+JSON.stringify(x.tasks||{})+x.time+x.reg).join(','),
     OPS.catering.filter(x=>x.selected).map(x=>x._id+x.eta+x.reg).join(','),
-    rpExtras().map(x=>x.id+x.label+x.sub).join(','),RP.team.join(','),rpPhotoCount()]);
+    rpExtras().map(x=>x.id+x.label+x.sub).join(','),JSON.stringify(RP.team),rpPhotoCount()]);
 }
 
 // ── Photos (redimensionnées, nommées d'après la tâche liée) ──
@@ -301,16 +304,15 @@ function rpRemoveManual(id){
   delete RP.photos[id];
   rpSaveManual();renderReport();
 }
-function rpToggleTeam(t){
-  rpLoadManual();
-  RP.team=RP.team.includes(t)?RP.team.filter(x=>x!==t):[...RP_TEAMS.filter(x=>x===t||RP.team.includes(x))];
-  rpSaveManual();renderReport();
+function rpSetTeam(k,v){
+  rpLoadManual();RP.team[k]=v;rpSaveManual();
+  renderReport(true);   // true = ne pas reconstruire le menu (le champ garde le focus)
 }
 function rpToggleTeamMenu(){RP.teamOpen=!RP.teamOpen;renderReport();}
 function rpReset(){
   if(!confirm('Effacer les tâches extra ajoutées à la main et les photos de ce rapport ?'))return;
   Object.values(RP.photos).flat().forEach(p=>{try{URL.revokeObjectURL(p.url);}catch(e){}});
-  RP.photos={};RP.manual=[];RP.team=[];rpSaveManual();RP.files=null;renderReport();
+  RP.photos={};RP.manual=[];RP.team={};rpSaveManual();RP.files=null;renderReport();
 }
 
 // ── Préparation et envoi ──
@@ -357,17 +359,20 @@ async function rpCopy(){
 
 // ── Affichage ──
 function rpEsc(v){return esc(v);}
-function renderReport(){
+function renderReport(keepTeam){
   const root=document.getElementById('pReport');if(!root)return;
   const c=rpCtx(),st=rpStats(),ex=rpExtras();
   document.getElementById('rpTitle').innerHTML=`<b>${rpEsc(c.shift)}</b><span>${rpEsc(c.dl)}</span>`;
-  document.getElementById('rpTeam').innerHTML=`<button class="rp-teambtn${RP.team.length?' on':''}" onclick="rpToggleTeamMenu()" aria-expanded="${RP.teamOpen}"><em>${RP.team.length?'Équipe : '+rpEsc(RP.team.join(' · ')):'Sélectionner équipe'}</em><span>▾</span></button>`+
-    (RP.teamOpen?`<div class="rp-teammenu">${RP_TEAMS.map(t=>`<button class="rp-teamopt${RP.team.includes(t)?' on':''}" onclick="rpToggleTeam('${t}')"><i>${RP.team.includes(t)?'✓':''}</i>${t}</button>`).join('')}</div>`:'');
+  const tn=rpTeamNames(),tlab=tn.length?'Équipe : '+tn.map(x=>x[1]).join(' · '):'Sélectionner équipe';
+  if(!keepTeam){
+    document.getElementById('rpTeam').innerHTML=`<button class="rp-teambtn${tn.length?' on':''}" onclick="rpToggleTeamMenu()" aria-expanded="${RP.teamOpen}"><em>${rpEsc(tlab)}</em><span>▾</span></button>`+
+      (RP.teamOpen?`<div class="rp-teammenu">${RP_TEAMS.map(([k,l])=>`<label class="rp-teamfld"><span>${l}</span><input type="text" value="${rpEsc(RP.team[k]||'')}" placeholder="Nom(s)" maxlength="60" autocomplete="off" oninput="rpSetTeam('${k}',this.value)" onkeydown="if(event.key==='Enter'){rpToggleTeamMenu()}"></label>`).join('')}<button class="rp-btn rp-primary rp-teamdone" onclick="rpToggleTeamMenu()">Terminé</button></div>`:'');
+  }else{const em=document.querySelector('#rpTeam em');if(em)em.textContent=tlab;const bt=document.querySelector('#rpTeam .rp-teambtn');if(bt)bt.classList.toggle('on',tn.length>0);}
 
   const row=(k,v)=>`<div class="rp-row"><span>${k}</span><b>${v}</b></div>`;
   document.getElementById('rpSummary').innerHTML=
     row('Crew-bus',`${st.arr+st.dep} <small>(${st.arr} arr · ${st.dep} dép)</small>`)+
-    row('Opérations',st.ops)+row('Catering',st.cat)+(st.fedex?row('ASL 737',st.fedex):'')+row('Headset',st.hs)+(RP.team.length?row('Équipe',RP.team.join(' · ')):'')+
+    row('Opérations',st.ops)+row('Catering',st.cat)+(st.fedex?row('ASL 737',st.fedex):'')+row('Headset',st.hs)+tn.map(([l,n])=>row(rpEsc(l),rpEsc(n))).join('')+
     `<div class="rp-sub">Handling</div>`+
     (st.handling.length?st.handling.map(l=>`<div class="rp-line">${rpEsc(l)}</div>`).join(''):'<div class="rp-line rp-none">Aucun</div>')+
     (st.renting?`<div class="rp-line">WFS renting : ${st.renting}</div>`:'');
@@ -385,7 +390,7 @@ function renderReport(){
         <div class="rp-ex-txt"><div class="rp-ex-lab">${rpEsc(top)}</div>${bot?`<div class="rp-ex-sub">${rpEsc(bot)}</div>`:''}</div>
         ${x.auto?'<span class="rp-tag">Opération</span>':`<button class="rp-x" onclick="rpRemoveManual('${x.id}')" aria-label="Supprimer">✕</button>`}
       </div>${planes}
-      ${x.auto?'':`<div class="rp-ph">
+      ${(x.auto||x.kind==='deice')?'':`<div class="rp-ph">
         ${ph.map((p,i)=>`<div class="rp-th"><img src="${p.url}" alt=""><button onclick="rpRemovePhoto('${x.id}',${i})" aria-label="Retirer la photo">✕</button></div>`).join('')}
         <label class="rp-addph">📷 Photo<input type="file" accept="image/*" multiple onchange="rpAddPhotos('${x.id}',this)"></label>
       </div>`}

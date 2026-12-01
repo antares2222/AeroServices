@@ -62,3 +62,8 @@
 .rp-danger{color:#f28b82}
 .rp-team{min-width:0;max-width:60%}
 .rp-teambtn em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rp-teammenu{min-width:260px;padding:12px}
+.rp-teamfld{display:block;margin-bottom:10px}
+.rp-teamfld span{display:block;font-size:12px;color:#9aa0a6;margin-bottom:4px;font-family:var(--f-m)}
+.rp-teamfld input{width:100%;min-height:44px;padding:8px 14px;border:1px solid #4a4e57;border-radius:14px;background:#17181c;color:#e3e3e8;font-size:15px;font-family:var(--f-b);box-sizing:border-box}
+.rp-teamdone{margin-top:2px;min-height:44px}
