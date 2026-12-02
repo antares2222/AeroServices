@@ -129,7 +129,7 @@ function renderPreview(){
 
   // ── Liste Headset : TOUS les DEP dans la fenêtre horaire, tous handlers confondus ──
   // Indépendant des règles de filtrage crew-bus (S.dep/S.excluded)
-  const allDepForHs=(S.allDep||[]).slice().sort((a,b)=>chronoKey(a.eta)-chronoKey(b.eta));
+  const allDepForHs=(S.allDep||[]).filter(f=>inHsWindow(f.eta)).slice().sort((a,b)=>chronoKey(a.eta)-chronoKey(b.eta));
   const hsSelected=allDepForHs.filter(f=>f.hsMode===true);
   document.getElementById('cHs').textContent=hsSelected.length;
 
@@ -217,7 +217,7 @@ function fillCrewSheet(){
   for(let i=0;i<emptyCount;i++){rows+=`<tr class="per"><td></td><td></td><td class="col-arr">ARR</td><td class="col-pup">Pick up</td><td></td><td></td><td></td></tr>`;}
   document.getElementById('sh-rows').innerHTML=rows;
   // Vols HS : tous DEP avec hsMode=true (tous handlers confondus, indépendant du crew-bus)
-  const allDepForHs=(S.allDep||[]).slice().sort((a,b)=>chronoKey(a.eta)-chronoKey(b.eta));
+  const allDepForHs=(S.allDep||[]).filter(f=>inHsWindow(f.eta)).slice().sort((a,b)=>chronoKey(a.eta)-chronoKey(b.eta));
   const hsFlights=allDepForHs.filter(f=>f.hsMode===true);
   const rentingFlights=[...S.arr,...S.dep].filter(f=>f.handler.toUpperCase()==='WFS'&&f.wfsMode==='renting');
   // Dédupliquer renting : une seule entrée par registration ET par numéro de vol

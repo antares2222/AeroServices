@@ -76,8 +76,12 @@ async function loadFromFids(opts){
     renderTimeline();
 
     const dateStr=document.getElementById('sDate').value;
-    const arrWin=shiftDateWindow(dateStr,S.shift);
-    const depWin=shiftDateWindow(dateStr,S.shift);
+    // Fenêtre de base du shift ; les listes complètes (Opération / Headset) sont chargées plus large
+    // (début −40 min → fin +10 min), puis chaque rubrique applique sa propre marge.
+    const baseWin=shiftDateWindow(dateStr,S.shift);
+    const wideWin={start:new Date(baseWin.start.getTime()-40*60000),end:new Date(baseWin.end.getTime()+10*60000)};
+    const cbWin={start:new Date(baseWin.start.getTime()-10*60000),end:baseWin.end}; // Crew-bus : début −10 min → fin
+    const arrWin=wideWin,depWin=wideWin;
 
     const arrivals=[],departures=[],excluded=[],fedexArr=[],allArrivals=[],allDepartures=[],seen=new Set();
 
@@ -106,11 +110,13 @@ async function loadFromFids(opts){
       const obj={_id:newId(),_k:'arr:'+flight,flight,reg,eta,time:eta,handler,stand,type:'arr',origin,acType,date:ymd(dt),fromFids:true};
       // Liste complète, indépendante des règles crew-bus — utilisée par Catering/Opération/Headset
       allArrivals.push({...obj});
-      if(shouldInclude(flight,handler)){
-        obj.wfsMode=isAero(handler)?'handling':null;
-        arrivals.push(obj);
-      } else if(canPropose(handler)){
-        excluded.push(obj);
+      if(inDateWindow(dt,cbWin)){
+        if(shouldInclude(flight,handler)){
+          obj.wfsMode=isAero(handler)?'handling':null;
+          arrivals.push(obj);
+        } else if(canPropose(handler)){
+          excluded.push(obj);
+        }
       }
     }
 
@@ -121,7 +127,8 @@ async function loadFromFids(opts){
       if(!etdDt)continue;
       // pickup = ETD - 1h15, calculé sur l'objet Date complet (gère le passage de minuit)
       const pickupDt=new Date(etdDt.getTime()-75*60000);
-      if(!inDateWindow(pickupDt,depWin))continue;
+      // chargé si le pickup OU l'ETD tombe dans la fenêtre large (Headset = selon l'ETD)
+      if(!inDateWindow(pickupDt,depWin)&&!inDateWindow(etdDt,depWin))continue;
       const eta=hhmmFromDate(etdDt);
       const flight=(f.flightNumber||f.flightPax||'').toUpperCase().trim();
       if(!flight)continue;
@@ -134,15 +141,17 @@ async function loadFromFids(opts){
       const dest=(f.destination||'').toUpperCase();
       const pickupHHMM=pickupDt.toTimeString().slice(0,5);
       // Sélection HS par défaut : vols dont le n° correspond à un préfixe configuré dans les paramètres
-      const hsDefault=isAero(handler)||(PARAMS.headset_default||[]).some(p=>flight.startsWith(p));
+      const hsDefault=inHsWindow(eta)&&(isAero(handler)||(PARAMS.headset_default||[]).some(p=>flight.startsWith(p)));
       const obj={_id:newId(),_k:'dep:'+flight,flight,reg,eta,time:pickupHHMM,handler,stand,type:'dep',dest,acType:(f.aircraftType||'').toUpperCase().trim(),date:ymd(etdDt),fromFids:true,hsMode:hsDefault?true:undefined};
       // Liste complète, indépendante des règles crew-bus — utilisée par Catering/Opération/Headset
       allDepartures.push({...obj});
-      if(shouldInclude(flight,handler)){
-        obj.wfsMode=isAero(handler)?'handling':null;
-        departures.push(obj);
-      } else if(canPropose(handler)){
-        excluded.push(obj);
+      if(inDateWindow(pickupDt,cbWin)){
+        if(shouldInclude(flight,handler)){
+          obj.wfsMode=isAero(handler)?'handling':null;
+          departures.push(obj);
+        } else if(canPropose(handler)){
+          excluded.push(obj);
+        }
       }
     }
 

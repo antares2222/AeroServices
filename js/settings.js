@@ -96,21 +96,23 @@ function pinEl(){
     '<div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>'+
     '<div class="pin-pad">'+[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}">${n}</button>`).join('')+
     '<button type="button" class="pin-act" data-k="x">Annuler</button><button type="button" data-k="0">0</button><button type="button" class="pin-act" data-k="b" aria-label="Effacer">⌫</button></div></div>';
-  el.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)pinKey(b.dataset.k);else if(e.target===el)pinKey('x');});
+  el.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)pinKey(b.dataset.k);else if(e.target===el)pinKey('x');}); // (le tactile passe par touchend + preventDefault : pas de clic fantôme)
+  el.addEventListener('touchend',e=>{const b=e.target.closest('button[data-k]');if(b){e.preventDefault();pinKey(b.dataset.k);}},{passive:false});
+  el.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
   document.body.appendChild(el);
   return el;
 }
 function askPin(){
   const el=pinEl();_pinVal='';pinDraw();
   document.getElementById('pinMsg').textContent='Saisis le code';el.classList.remove('err');
-  el.hidden=false;
+  el.hidden=false;document.documentElement.classList.add('pin-open');
   document.addEventListener('keydown',pinKeydown,true);
   return new Promise(res=>{_pinRes=res;});
 }
 function pinDone(v){
   document.removeEventListener('keydown',pinKeydown,true);
   const r=_pinRes;_pinRes=null;
-  if(v===null)document.getElementById('pinLock').hidden=true;
+  if(v===null)pinHide();
   if(r)r(v);
 }
 function pinDraw(){document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('on',i<_pinVal.length));}
@@ -132,10 +134,10 @@ async function pinError(){
   document.getElementById('pinMsg').textContent='Code incorrect';
   el.classList.add('err');
   await new Promise(r=>setTimeout(r,650));
-  el.hidden=true;el.classList.remove('err');
+  el.hidden=true;el.classList.remove('err');document.documentElement.classList.remove('pin-open');
 }
 // Cache la fenêtre quand l'accès est accordé (appelé par prepareSettings via le retour true)
-function pinHide(){const el=document.getElementById('pinLock');if(el)el.hidden=true;}
+function pinHide(){const el=document.getElementById('pinLock');if(el)el.hidden=true;document.documentElement.classList.remove('pin-open');}
 
 // ── Rubriques repliables (plus besoin de tout faire défiler) ──
 let _accInit=false;

@@ -25,3 +25,8 @@
 #pSettings .settings-section.acc.collapsed>.settings-section-title{margin-bottom:0}
 #pSettings .settings-section.acc.collapsed>.settings-section-title::after{transform:rotate(45deg)}
 #pSettings .settings-section.acc.collapsed>:not(.settings-section-title){display:none}
+
+/* Saisie rapide sur iPhone : pas de zoom au double-tap, pas de défilement de la page derrière */
+#pinLock,.pin-pad button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pinLock{overscroll-behavior:contain;touch-action:none}
+html.pin-open,html.pin-open body{overflow:hidden!important;overscroll-behavior:none}

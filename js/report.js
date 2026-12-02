@@ -193,7 +193,7 @@ function rpStats(){
     ops:OPS.operations.filter(f=>f.selected).length,
     cat:OPS.catering.filter(f=>f.selected).length,
     fedex:(S.fedex||[]).length,
-    hs:(S.allDep||[]).filter(f=>f.hsMode===true).length,
+    hs:(S.allDep||[]).filter(f=>f.hsMode===true&&inHsWindow(f.eta)).length,
     renting:renting.size,
     handling:rpHandlingLines()
   };

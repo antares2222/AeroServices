@@ -33,7 +33,6 @@ function inCateringWindow(etd){
   return mins>=start||mins<end;
 }
 
-// Window for operations: shift -35min à shift_fin -10min
 // Clé de tri chronologique tenant compte du passage de minuit pour le shift NIGHT.
 // Sans ça, un tri alphabétique classique ("03:55" < "22:05") regroupe les vols
 // après minuit avant ceux du soir, au lieu de suivre l'ordre réel du shift.
@@ -45,13 +44,25 @@ function chronoKey(hhmm){
   return mins;
 }
 
+// Opération : arrivées de début de shift −40 min à fin de shift −10 min
+// Headset : départs (ETD) de début de shift −10 min à fin de shift +10 min
+function inHsWindow(etd){
+  if(!etd||!/^\d{1,2}:\d{2}$/.test(etd))return false;
+  const[h,m]=etd.split(':').map(Number),mins=h*60+m;
+  let start,end;
+  if(S.shift==='NIGHT'){start=21*60+50;end=6*60+10;}
+  else if(S.shift==='EARLY'){start=5*60+50;end=14*60+10;}
+  else{start=13*60+50;end=22*60+10;}
+  if(start<end) return mins>=start&&mins<end;
+  return mins>=start||mins<end;
+}
 function inOpsWindow(eta){
   if(!eta||!/^\d{1,2}:\d{2}$/.test(eta))return false;
   const[h,m]=eta.split(':').map(Number),mins=h*60+m;
   let start,end;
-  if(S.shift==='NIGHT'){start=21*60+25;end=5*60+50;}    // 21h25-05h50
-  else if(S.shift==='EARLY'){start=5*60+25;end=13*60+50;}// 05h25-13h50
-  else{start=13*60+25;end=21*60+50;}                     // 13h25-21h50 (LATE)
+  if(S.shift==='NIGHT'){start=21*60+20;end=5*60+50;}    // 21h20-05h50
+  else if(S.shift==='EARLY'){start=5*60+20;end=13*60+50;}// 05h20-13h50
+  else{start=13*60+20;end=21*60+50;}                     // 13h20-21h50 (LATE)
   if(start<end) return mins>=start&&mins<end;
   return mins>=start||mins<end;
 }
