@@ -1,0 +1,27 @@
+/* Écran de code + rubriques repliables des Paramètres */
+#pinLock{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(10,11,14,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#pinLock[hidden]{display:none}
+.pin-card{width:min(320px,100%);padding:28px 24px 20px;text-align:center;color:#e3e3e8}
+@media(min-width:700px){.pin-card{background:var(--card,#1f2024);border:1px solid var(--line,#363940);border-radius:28px;padding:32px 32px 24px;box-shadow:0 24px 80px rgba(0,0,0,.5)}}
+.pin-ico{font-size:26px;line-height:1}
+.pin-t{font-weight:700;font-size:18px;margin-top:8px}
+.pin-s{font-size:14px;color:#9aa0a6;margin-top:4px;min-height:20px}
+.pin-dots{display:flex;justify-content:center;gap:18px;margin:22px 0 26px}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #e3e3e8;transition:background .12s}
+.pin-dots i.on{background:#e3e3e8}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;justify-items:center}
+.pin-pad button{width:72px;height:72px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:28px;font-weight:400;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .1s}
+.pin-pad button:active{background:rgba(255,255,255,.34)}
+@media(hover:hover){.pin-pad button:hover{background:rgba(255,255,255,.2)}}
+.pin-pad .pin-act{background:transparent;font-size:15px}
+#pinLock.err .pin-dots{animation:pinshake .45s}
+#pinLock.err .pin-dots i{border-color:#f28b82;background:#f28b82}
+#pinLock.err .pin-s{color:#f28b82}
+@keyframes pinshake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){#pinLock.err .pin-dots{animation:none}}
+
+#pSettings .settings-section.acc>.settings-section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;cursor:pointer;min-height:28px;-webkit-user-select:none;user-select:none}
+#pSettings .settings-section.acc>.settings-section-title::after{content:'';width:8px;height:8px;border-right:2px solid #9aa0a6;border-bottom:2px solid #9aa0a6;transform:rotate(225deg);transition:transform .2s;margin:0 4px 0 12px;flex-shrink:0}
+#pSettings .settings-section.acc.collapsed>.settings-section-title{margin-bottom:0}
+#pSettings .settings-section.acc.collapsed>.settings-section-title::after{transform:rotate(45deg)}
+#pSettings .settings-section.acc.collapsed>:not(.settings-section-title){display:none}
