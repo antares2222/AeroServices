@@ -201,7 +201,7 @@ function rpStats(){
 function rpPhotoCount(){return Object.values(RP.photos).reduce((n,a)=>n+a.length,0);}
 function rpSubject(){
   const c=rpCtx();
-  return(PARAMS.report_subject||'Rapport de shift {shift} – {date}').replace(/\{shift\}/g,c.shift).replace(/\{date\}/g,c.dl);
+  return(rpParam('report_subject')||'Rapport de shift {shift} – {date}').replace(/\{shift\}/g,c.shift).replace(/\{date\}/g,c.dl);
 }
 function rpMailText(loose){
   // loose = true pour le partage téléphone : chaque ligne de liste devient un paragraphe (sinon certaines applis de mail collent tout en un bloc)
@@ -344,13 +344,57 @@ function rpDownload(){
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
   },i*350));
 }
+// Réglages du rapport : copie locale de secours (la synchro serveur peut écraser PARAMS)
+function rpParam(k){
+  const v=(PARAMS[k]||'').trim();if(v)return v;
+  try{return((JSON.parse(localStorage.getItem('report_local_v1')||'{}')[k])||'').trim();}catch(e){return'';}
+}
+function rpSaveLocalParam(k,v){
+  try{const o=JSON.parse(localStorage.getItem('report_local_v1')||'{}');o[k]=v;localStorage.setItem('report_local_v1',JSON.stringify(o));}catch(e){}
+}
 function rpMailto(){
-  const to=(PARAMS.report_to||'').trim(),cc=(PARAMS.report_cc||'').trim();
-  let q='subject='+encodeURIComponent(rpSubject())+'&body='+encodeURIComponent(rpMailText()).replace(/%0A/g,'%0D%0A');
-  if(cc)q='cc='+encodeURIComponent(cc)+'&'+q;
-  location.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%3B/g,';').replace(/%2C/g,',')+'?'+q;
+  const to=rpParam('report_to').replace(/\s*[;,]\s*/g,';'),cc=rpParam('report_cc').replace(/\s*[;,]\s*/g,';');
+  const enc=v=>encodeURIComponent(v).replace(/%40/g,'@').replace(/%3B/g,';');
+  let body=rpMailText();
+  // URL trop longue : certains Outlook ignorent alors tout le mailto → corps raccourci, texte complet copié
+  let long=false;
+  const build=b=>'mailto:'+enc(to)+'?'+(cc?'cc='+enc(cc)+'&':'')+'subject='+encodeURIComponent(rpSubject())+'&body='+encodeURIComponent(b).replace(/%0A/g,'%0D%0A');
+  let url=build(body);
+  if(url.length>1800){long=true;body=body.slice(0,400).replace(/\n[^\n]*$/,'')+'\n\n[…] (texte complet copié : colle-le avec Ctrl+V)';url=build(body);rpCopy();}
+  location.href=url;
 }
 function rpDownloadAndMail(){rpDownload();setTimeout(rpMailto,(RP.files||[]).length*350+500);}
+
+// Brouillon .eml (destinataire, objet, texte et PDF déjà joints) : s’ouvre dans Outlook comme un mail à envoyer
+function rpB64(buf){
+  let s='';const u=new Uint8Array(buf);
+  for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+  return btoa(s);
+}
+function rpWrap(b){return b.replace(/.{1,76}/g,'$&\r\n').replace(/\r\n$/,'');}
+function rpU8b64(str){return rpB64(new TextEncoder().encode(str));}
+async function rpBuildEml(){
+  const to=rpParam('report_to').replace(/\s*[;,]\s*/g,', '),cc=rpParam('report_cc').replace(/\s*[;,]\s*/g,', ');
+  const bd='=_aero_'+Date.now().toString(36);
+  const L=['X-Unsent: 1'];
+  if(to)L.push('To: '+to);
+  if(cc)L.push('Cc: '+cc);
+  L.push('Subject: =?UTF-8?B?'+rpU8b64(rpSubject())+'?=','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+bd+'"','');
+  L.push('--'+bd,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',rpWrap(rpU8b64(rpMailText().replace(/\r?\n/g,'\r\n'))));
+  for(const f of(RP.files||[])){
+    const nm='=?UTF-8?B?'+rpU8b64(f.name)+'?=';
+    L.push('--'+bd,`Content-Type: ${f.type||'application/octet-stream'}; name="${nm}"`,'Content-Transfer-Encoding: base64',`Content-Disposition: attachment; filename="${nm}"`,'',rpWrap(rpB64(await f.arrayBuffer())));
+  }
+  L.push('--'+bd+'--','');
+  return new Blob([L.join('\r\n')],{type:'message/rfc822'});
+}
+async function rpDownloadEml(){
+  try{
+    const bl=await rpBuildEml();
+    const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=('Rapport shift '+rpCtx().shift+' '+rpCtx().dl).replace(/[\\/:*?"<>|]/g,'-')+'.eml';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+  }catch(e){alert('Brouillon impossible : '+(e.message||e));}
+}
 async function rpCopy(){
   const t=rpMailText();
   try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
@@ -399,7 +443,7 @@ function renderReport(keepTeam){
 
   // Envoi
   const stale=RP.files&&RP.sig!==rpSignature();
-  const to=(PARAMS.report_to||'').trim();
+  const to=rpParam('report_to');
   let h='';
   if(!to)h+='<div class="rp-warn">Destinataires non définis : ajoute-les dans Paramètres → Rapport de shift.</div>';
   if(RP.err)h+=`<div class="rp-warn">${rpEsc(RP.err)}</div>`;
@@ -412,9 +456,10 @@ function renderReport(keepTeam){
     const kb=f=>Math.max(1,Math.round(f.size/1024))+' ko';
     h+=`<div class="rp-files">${RP.files.map(f=>`<div><span>${rpEsc(f.name)}</span><small>${kb(f)}</small></div>`).join('')}</div>`;
     if(rpCanShare())h+='<button class="rp-btn rp-primary" onclick="rpShare()">Partager…</button>';
-    h+=`<button class="rp-btn${rpCanShare()?'':' rp-primary'}" onclick="rpDownloadAndMail()">Télécharger les PDF et ouvrir le mail</button>
+    if(!rpCanShare())h+='<button class="rp-btn rp-primary" onclick="rpDownloadEml()">Ouvrir le brouillon Outlook (PDF joints)</button>';
+    h+=`<button class="rp-btn" onclick="rpDownloadAndMail()">Télécharger les PDF et ouvrir le mail</button>
         <div class="rp-row2"><button class="rp-btn" onclick="rpDownload()">Télécharger seulement</button><button class="rp-btn" id="rpCopyBtn" onclick="rpCopy()">Copier le texte</button></div>
-        <div class="rp-hint">Prêt à ${rpPad(RP.at.getHours())}:${rpPad(RP.at.getMinutes())}. Sur ordinateur, glisse les PDF téléchargés dans le brouillon.</div>
+        <div class="rp-hint">Prêt à ${rpPad(RP.at.getHours())}:${rpPad(RP.at.getMinutes())}. Sur ordinateur : le brouillon Outlook s’ouvre avec destinataire, objet, texte et PDF déjà joints (ouvre le fichier .eml téléchargé).</div>
         <button class="rp-btn rp-ghost" onclick="rpPrepare()">Préparer à nouveau</button>`;
   }
   h+='<button class="rp-btn rp-ghost rp-danger" onclick="rpReset()">Nouveau rapport</button>';
@@ -425,8 +470,8 @@ function renderReport(keepTeam){
 function renderReportSettings(){
   const box=document.getElementById('rpSettings');if(!box)return;
   const f=(id,key,label,ph,type)=>`<label class="rp-set"><span>${label}</span>${type==='area'
-    ?`<textarea id="${id}" rows="2" placeholder="${ph}" oninput="rpSetParam('${key}',this.value)">${rpEsc(PARAMS[key]||'')}</textarea>`
-    :`<input type="text" id="${id}" value="${rpEsc(PARAMS[key]||'')}" placeholder="${ph}" oninput="rpSetParam('${key}',this.value)">`}</label>`;
+    ?`<textarea id="${id}" rows="2" placeholder="${ph}" oninput="rpSetParam('${key}',this.value)">${rpEsc(PARAMS[key]||rpParam(key))}</textarea>`
+    :`<input type="text" id="${id}" value="${rpEsc(PARAMS[key]||rpParam(key))}" placeholder="${ph}" oninput="rpSetParam('${key}',this.value)">`}</label>`;
   box.innerHTML='<div class="settings-section-title">📝 RAPPORT DE SHIFT — MAIL</div>'+
     f('rps-to','report_to','Destinataires (séparés par ;)','nom@societe.be; autre@societe.be')+
     f('rps-cc','report_cc','Copie (Cc)','')+
@@ -436,7 +481,7 @@ function renderReportSettings(){
 }
 let _rpSetTimer=null;
 function rpSetParam(key,val){
-  PARAMS[key]=val;
+  PARAMS[key]=val;rpSaveLocalParam(key,val);
   clearTimeout(_rpSetTimer);
   _rpSetTimer=setTimeout(()=>saveParamsToStorage(PARAMS),700);
 }
