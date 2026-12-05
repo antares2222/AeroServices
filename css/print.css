@@ -18,16 +18,16 @@
   .ph-r{flex:1;padding:6pt 10pt}
   table.pt{width:100%;border-collapse:collapse;table-layout:fixed}
   table.pt th{font-size:8pt;font-weight:bold;text-align:center;border:1pt solid black;padding:4pt 3pt;font-variant:small-caps}
-  table.pt td{border:1pt solid black;padding:4pt 5pt;vertical-align:middle;height:8.5mm}
-  .font-lg{font-size:12pt}
+  table.pt td{border:1pt solid black;padding:4pt 5pt;vertical-align:middle;height:9.5mm}
+  .font-lg{font-size:13pt}
   .col-reg{width:13%}.col-flt{width:13%}
   .col-arr{width:7%;text-align:center;font-size:8pt;font-weight:bold}
   .col-pup{width:8%;text-align:center;font-weight:bold;font-size:9pt}
-  .col-time{width:10%;font-size:15pt;letter-spacing:1pt;text-align:center}.col-note{width:28%}.col-stand{width:7%;text-align:center}
+  .col-time{width:10%;font-size:16pt;font-weight:bold;letter-spacing:1pt;text-align:center}.col-note{width:28%}.col-stand{width:7%;text-align:center}
   .badge-arr{display:inline-block;border:1.5pt solid #2d7a2d;border-radius:3pt;padding:1pt 4pt;font-size:7pt;font-weight:bold;background:#d4edda;color:#1a5c1a}
   .badge-pup{display:inline-block;border:1.5pt solid #c0392b;border-radius:3pt;padding:1pt 5pt;font-size:8pt;font-style:italic;background:#fde8e8;color:#7b1010;white-space:nowrap}
   .psep td{background:#f0f0f0;font-size:7pt;font-weight:bold;letter-spacing:2pt;text-align:center;padding:2pt;border:1pt solid black}
-  .per{height:8.5mm}.per td{border:1pt solid black}
+  .per{height:9.5mm}.per td{border:1pt solid black}
   table.pb{width:100%;border-collapse:collapse;margin-top:8pt}
   table.pb th{font-size:8pt;font-weight:bold;text-align:center;border:1pt solid black;padding:4pt 3pt;font-variant:small-caps}
   table.pb td{border:1pt solid black;padding:4pt;vertical-align:middle;text-align:center;font-size:9pt}

@@ -350,7 +350,7 @@ function fillOpsSheet(){
       <td class="font-lg">${f.flight}</td>
       <td class="font-lg">${f.stand||''}</td>
       <td class="font-lg">${f.time}</td>
-      <td style="font-size:9pt;font-weight:bold">${task}</td>
+      <td style="font-size:10pt;font-weight:bold">${task}</td>
     </tr>`;
   });
   // Empty rows = nb vols + 2
