@@ -167,7 +167,7 @@ async function loadFromFids(opts){
     }
 
     const now=new Date();
-    setFidsStatus(`✓ FIDS — ${S.arr.length} ARR · ${S.dep.length} DEP · ${dateStr} · shift ${S.shift} · synchro ${pad2(now.getHours())}:${pad2(now.getMinutes())}`,'#81c995');
+    setFidsStatus('');
     renderPreview();
     buildOps(prev);
 

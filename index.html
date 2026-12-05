@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111214">
 <title>AeroServices — Dispatch</title>
-<link rel="stylesheet" href="css/base.css?v=20261205i">
-<link rel="stylesheet" href="css/components.css?v=20261205i">
-<link rel="stylesheet" href="css/print.css?v=20261205i">
-<link rel="stylesheet" href="css/timeline.css?v=20261205i">
-<link rel="stylesheet" href="css/report.css?v=20261205i">
-<link rel="stylesheet" href="css/lock.css?v=20261205i">
-<link rel="stylesheet" href="css/workorder.css?v=20261205i">
-<link rel="stylesheet" href="css/theme.css?v=20261205i">
+<link rel="stylesheet" href="css/base.css?v=20261205j">
+<link rel="stylesheet" href="css/components.css?v=20261205j">
+<link rel="stylesheet" href="css/print.css?v=20261205j">
+<link rel="stylesheet" href="css/timeline.css?v=20261205j">
+<link rel="stylesheet" href="css/report.css?v=20261205j">
+<link rel="stylesheet" href="css/lock.css?v=20261205j">
+<link rel="stylesheet" href="css/workorder.css?v=20261205j">
+<link rel="stylesheet" href="css/theme.css?v=20261205j">
 </head>
 <body>
 
@@ -105,7 +105,7 @@
 <div class="sec" id="s2">
   <div class="card">
     <div class="fhdr">
-      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px">VOLS SÉLECTIONNÉS</div>
+      <div style="font-family:var(--f-d);font-size:15px;letter-spacing:1px">CREW BUS</div>
       <div class="cnt">ARR <b id="cA">0</b> · DEP <b id="cD">0</b></div>
     </div>
     <div class="prev-grid">
@@ -113,7 +113,7 @@
       <div id="prevDep"></div>
     </div>
   </div>
-  <div class="card" id="cardExcluded" style="display:none">
+  <div class="card" id="cardExcluded" style="display:none;padding-top:9px;padding-bottom:9px">
     <div class="fhdr" onclick="toggleCollapse('exPanel','exChev')" style="cursor:pointer;margin-bottom:0">
       <div style="font-family:var(--f-d);font-size:13px;letter-spacing:1px;color:#9aa0a6">AUTRES VOLS DISPONIBLES</div>
       <div style="display:flex;align-items:center;gap:8px">
@@ -141,9 +141,11 @@
     </div>
   </div>
   <div class="card">
-    <div class="fhdr" style="margin-bottom:10px">
+    <div class="fhdr" onclick="toggleCollapse('addPanel','addChev')" style="cursor:pointer;margin-bottom:0">
       <div style="font-family:var(--f-d);font-size:13px;letter-spacing:1px;color:#8ab4f8">+ AJOUTER UN VOL</div>
+      <span id="addChev" style="color:#9aa0a6;font-size:16px;transition:transform .2s">▼</span>
     </div>
+    <div id="addPanel" style="display:none;margin-top:12px">
     <div class="prev-grid">
       <div>
         <div class="grp a" style="margin-bottom:6px">✈ ARRIVÉE</div>
@@ -165,6 +167,7 @@
           <button onclick="addManual('dep')">+ AJOUTER</button>
         </div>
       </div>
+    </div>
     </div>
   </div>
   <button class="btn bg" onclick="genPDF()" style="margin-bottom:8px">🖨 GÉNÉRER LA FEUILLE PDF</button>
@@ -461,21 +464,21 @@
   </table>
 </div>
 
-<script src="js/config.js?v=20261205i"></script>
-<script src="js/settings.js?v=20261205i"></script>
-<script src="js/core.js?v=20261205i"></script>
-<script src="js/fids.js?v=20261205i"></script>
-<script src="js/crewbus.js?v=20261205i"></script>
-<script src="js/ops.js?v=20261205i"></script>
-<script src="js/sheet-logo.js?v=20261205i"></script>
-<script src="js/wo-logo.js?v=20261205i"></script>
-<script src="js/workorder.js?v=20261205i"></script>
-<script src="js/wo-settings.js?v=20261205i"></script>
-<script src="js/timeline.js?v=20261205i"></script>
-<script src="js/report.js?v=20261205i"></script>
-<script src="js/nav.js?v=20261205i"></script>
-<script src="js/sync.js?v=20261205i"></script>
-<script src="js/init.js?v=20261205i"></script>
+<script src="js/config.js?v=20261205j"></script>
+<script src="js/settings.js?v=20261205j"></script>
+<script src="js/core.js?v=20261205j"></script>
+<script src="js/fids.js?v=20261205j"></script>
+<script src="js/crewbus.js?v=20261205j"></script>
+<script src="js/ops.js?v=20261205j"></script>
+<script src="js/sheet-logo.js?v=20261205j"></script>
+<script src="js/wo-logo.js?v=20261205j"></script>
+<script src="js/workorder.js?v=20261205j"></script>
+<script src="js/wo-settings.js?v=20261205j"></script>
+<script src="js/timeline.js?v=20261205j"></script>
+<script src="js/report.js?v=20261205j"></script>
+<script src="js/nav.js?v=20261205j"></script>
+<script src="js/sync.js?v=20261205j"></script>
+<script src="js/init.js?v=20261205j"></script>
 
 <!-- ═══ NAV MOBILE (bas d'écran, visible uniquement sur mobile) ═══ -->
 <nav id="mobileNav">

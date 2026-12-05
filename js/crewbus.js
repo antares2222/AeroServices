@@ -148,7 +148,6 @@ function renderPreview(){
       </div>
     </div>`;
   });
-  if(!hsHtml)hsHtml=`<div style="color:#9aa0a6;font-size:12px;text-align:center;padding:10px">Aucun vol sélectionné</div>`;
   document.getElementById('hsList').innerHTML=hsHtml;
 
   // Panneau complet + AJOUTER/SUPPRIMER (tous les DEP dispo, avec bouton toggle)
