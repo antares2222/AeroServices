@@ -183,6 +183,7 @@ function fillCrewSheet(){
   const dl=dateVal?dateVal.split('-').reverse().join('/'):'—';
   document.getElementById('sh-date').textContent='Crew bus service   '+dl+'   '+S.shift;
   document.getElementById('sh-shift').innerHTML='';
+  document.querySelectorAll('.ph-logo').forEach(i=>{i.src=SHEET_LOGO;});
   let rows='';
   const sortedArrPdf=S.arr.slice().sort((a,b)=>chronoKey(a.time)-chronoKey(b.time));
   const sortedDepPdf=S.dep.slice().sort((a,b)=>chronoKey(a.time)-chronoKey(b.time));

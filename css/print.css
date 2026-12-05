@@ -12,8 +12,10 @@
   #sheet.no-print{display:none!important}
   #sheetOps.do-print{display:block!important}
   @page{size:A4 portrait;margin:6mm}
-  .ph{display:flex;align-items:stretch;border:1.5pt solid black;margin-bottom:0}
-  .ph-l{flex:1;padding:6pt 10pt;font-size:11pt}
+  .ph{display:flex;align-items:center;height:12mm;border:1.5pt solid black;margin-bottom:0}
+  .ph-ops{margin-bottom:6pt}
+  .ph-logo{height:10mm;width:10mm;object-fit:contain;margin:0 3mm 0 2mm;flex:none}
+  .ph-l{flex:1;padding:0 6pt;font-size:11pt}
   .ph-m{display:none}
   .ph-r{flex:1;padding:6pt 10pt}
   table.pt{width:100%;border-collapse:collapse;table-layout:fixed}

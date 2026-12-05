@@ -327,6 +327,9 @@ function getTaskLabel(tasks){
 
 // Remplit la feuille Opération (#sheetOps) — utilisé par l'impression ET par le rapport de shift
 function fillOpsSheet(){
+  const dv=document.getElementById('sDate').value;
+  document.getElementById('shOps-date').textContent='Opération   '+(dv?dv.split('-').reverse().join('/'):'—')+'   '+S.shift;
+  document.querySelectorAll('.ph-logo').forEach(i=>{i.src=SHEET_LOGO;});
   // Catering rows
   const selCat=OPS.catering.filter(f=>f.selected).sort((a,b)=>chronoKey(a.eta)-chronoKey(b.eta));
   let catRows='';

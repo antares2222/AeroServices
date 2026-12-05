@@ -56,6 +56,7 @@ async function rpFrameToPdf(fr){
   const Y=(top,n)=>PH-(top-n*cH)*K;                  // ordonnée PDF d'un point (px document) sur la page n
   const col=c=>rgb(c.r,c.g,c.b);
 
+  const imgCache={};
   const els=[...d.body.querySelectorAll('*')];
   pageOf(0);
   for(const el of els){
@@ -84,6 +85,12 @@ async function rpFrameToPdf(fr){
       if(bw[2]>0)pg.drawRectangle({x:L-(cell?bw[3]/2:0),y:T-Ht-o(bw[2]),width:Wd+(cell?(bw[3]+bw[1])/2:0),height:bw[2],color:col(bc[2])});
       if(bw[3]>0)pg.drawRectangle({x:L-o(bw[3]),y:T-Ht-(cell?bw[2]/2:0),width:bw[3],height:Ht+(cell?(bw[0]+bw[2])/2:0),color:col(bc[3])});
       if(bw[1]>0)pg.drawRectangle({x:L+Wd-bw[1]+o(bw[1]),y:T-Ht-(cell?bw[2]/2:0),width:bw[1],height:Ht+(cell?(bw[0]+bw[2])/2:0),color:col(bc[1])});
+    }
+    if(el.tagName==='IMG'&&/^data:image\/png/.test(el.src)){
+      // logo : contenu « contain » centré dans la boîte de l'image
+      const im=imgCache[el.src]||(imgCache[el.src]=await doc.embedPng(el.src));
+      const k=Math.min(Wd/im.width,Ht/im.height),iw=im.width*k,ih=im.height*k;
+      pg.drawImage(im,{x:L+(Wd-iw)/2,y:T-Ht+(Ht-ih)/2,width:iw,height:ih});
     }
   }
 
