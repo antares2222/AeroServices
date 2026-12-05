@@ -180,7 +180,7 @@ function rpHandlingLines(){
   const all=[...S.arr,...S.dep],L=[];
   all.filter(f=>isAero(f.handler)).sort(rpByTime).forEach(f=>L.push(`${f.reg||'—'} (${f.flight}) — HANDLING AERO ${f.type==='arr'?'ARR':'DEP'} ${f.eta||f.time}`));
   const hm={};
-  all.filter(f=>f.wfsMode==='handling').forEach(f=>{const k=f.reg||f.flight;(hm[k]=hm[k]||{reg:f.reg})[f.type==='arr'?'arr':'dep']=f;});
+  [...all.filter(f=>f.wfsMode==='handling'),...OPS.operations.filter(f=>f.selected&&f.hdl&&!all.some(a=>a._id===f._id))].forEach(f=>{const k=f.reg||f.flight;(hm[k]=hm[k]||{reg:f.reg})[f.type==='arr'?'arr':'dep']=f;});
   const aeroRegs=new Set(all.filter(f=>isAero(f.handler)).map(f=>f.reg).filter(Boolean));
   Object.values(hm).filter(g=>!aeroRegs.has(g.reg)).forEach(g=>L.push(`${g.reg||'—'} — WFS handling${g.arr?' · ARR '+g.arr.eta:''}${g.dep?' · DEP '+g.dep.eta:''}`));
   return L;

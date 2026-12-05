@@ -37,6 +37,7 @@ function setHs(id,val){
 function toggleHandling(id){
   [...S.arr,...S.dep].forEach(f=>{if(f._id===id)f.wfsMode=f.wfsMode==='handling'?null:'handling';});
   renderPreview();
+  if(typeof renderOps==='function')renderOps();
 }
 
 // ── Ajout manuel compact (ARR ou DEP) — même affichage que Opération ──

@@ -30,3 +30,10 @@
 #pinLock,.pin-pad button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pinLock{overscroll-behavior:contain;touch-action:none}
 html.pin-open,html.pin-open body{overflow:hidden!important;overscroll-behavior:none}
+
+/* Catering : heure de livraison en grand, STD en petit dessous */
+.fi-t.cat-t{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;line-height:1.1}
+.cat-del{font-family:var(--f-m);font-weight:600;font-size:17px;letter-spacing:-.02em;color:inherit}
+.cat-std{display:flex;align-items:center;gap:3px;font-size:10px;color:#9aa0a6}
+.cat-std span{font-size:9px;letter-spacing:.06em}
+input.ed.ed-std{font-size:11px;color:#9aa0a6;text-align:center;padding:1px 2px;letter-spacing:0}

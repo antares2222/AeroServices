@@ -93,6 +93,7 @@ function woListOps(){
   const out=[],seen=new Set();
   const hand=[...S.arr,...S.dep].filter(f=>f.wfsMode==='handling');
   const handIds=new Set(hand.map(f=>f._id));
+  OPS.operations.forEach(f=>{if(f.hdl&&!cbFlight(f._id))handIds.add(f._id);}); // handling coché côté Opération seulement
   OPS.operations.filter(f=>f.selected).sort((a,b)=>chronoKey(a.time)-chronoKey(b.time)).forEach(f=>{
     seen.add(f._id);
     out.push({f,r:woResolve(f,handIds.has(f._id)?'handling':'ops')});

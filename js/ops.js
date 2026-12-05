@@ -126,7 +126,7 @@ function buildOps(prev){
   if(prev){
     const pc=indexByK(prev.cat),po=indexByK(prev.ops);
     OPS.catering.forEach(n=>{const x=pc.get(n._k);if(x)n.selected=x.selected;});
-    OPS.operations.forEach(n=>{const x=po.get(n._k);if(x){n.selected=x.selected;n.tasks=x.tasks;}});
+    OPS.operations.forEach(n=>{const x=po.get(n._k);if(x){n.selected=x.selected;n.tasks=x.tasks;n.hdl=x.hdl;}});
     prev.cat.filter(x=>x.manual&&!OPS.catering.some(n=>n._k===x._k)).forEach(x=>OPS.catering.push(x));
     prev.ops.filter(x=>x.manual&&!OPS.operations.some(n=>n._k===x._k)).forEach(x=>OPS.operations.push(x));
   }
@@ -162,6 +162,22 @@ function addManualOperation(){
   renderOps();
 }
 
+// Catering : heure affichée en grand = heure de livraison (Up Lift), STD (éditable) en petit dessous
+function catTime(f,all){
+  const d=uplift(f.eta);
+  return `<div class="fi-t cat-t" style="${all?'color:#8ab4f8':''}"><div class="cat-del">${d||'--:--'}</div><div class="cat-std"><span>STD</span>${edInp(f,'eta','HH:MM',50,'ed-std')}</div></div>`;
+}
+
+// Handling d'un vol Opération : relié au bouton Handling du crew-bus (même vol) ; sinon mémorisé sur le vol Opération
+function cbFlight(id){return[...S.arr,...S.dep].find(x=>x._id===id);}
+function opsHandling(f){const c=cbFlight(f._id);return c?c.wfsMode==='handling':!!f.hdl;}
+function toggleOpsHandling(id){
+  const c=cbFlight(id);
+  if(c){c.wfsMode=c.wfsMode==='handling'?null:'handling';renderPreview();}
+  else{const f=OPS.operations.find(o=>o._id===id);if(f)f.hdl=!f.hdl;}
+  renderOps();
+}
+
 function renderOps(){
   // ── Catering ──
   const selCat=OPS.catering.filter(f=>f.selected).sort((a,b)=>chronoKey(a.eta)-chronoKey(b.eta));
@@ -171,7 +187,7 @@ function renderOps(){
   selCat.forEach(f=>{
     catHtml+=`<div class="fi d" style="margin-bottom:5px">
       <div class="fi-top">
-        <div class="fi-t" style="font-size:16px">${edInp(f,'eta','HH:MM',66,'ed-t')}</div>
+        ${catTime(f,false)}
         <div class="fi-b">
           <div class="fi-f">${edInp(f,'flight','Vol',96,'ed-f')}</div>
           <div class="fi-r">${edInp(f,'reg','Registration',96)}${flightMeta(f)}</div>
@@ -189,7 +205,7 @@ function renderOps(){
     const sel=f.selected;
     catAllHtml+=`<div class="fi" style="border-left:3px solid ${sel?'#8ab4f8':'#363940'};background:${sel?'rgba(138,180,248,.04)':'#17181c'};margin-bottom:4px">
       <div class="fi-top">
-        <div class="fi-t" style="font-size:16px;color:#8ab4f8">${edInp(f,'eta','HH:MM',66,'ed-t')}</div>
+        ${catTime(f,true)}
         <div class="fi-b">
           <div class="fi-f" style="font-size:12px">${edInp(f,'flight','Vol',96,'ed-f')}</div>
           <div class="fi-r">${edInp(f,'reg','Registration',96)}${flightMeta(f)}</div>
@@ -219,6 +235,7 @@ function renderOps(){
           <div class="fi-f">${edInp(f,'flight','Vol',96,'ed-f')}</div>
           <div class="fi-r">${edInp(f,'reg','Registration',96)}${flightMeta(f)}</div>
         </div>
+        <button class="wfs-btn hbtn ${opsHandling(f)?'sel-hand':''}" onclick="toggleOpsHandling('${f._id}')"><span class="hl-full">Handling</span><span class="hl-short">HDL</span></button>
         <button class="rm-btn" onclick="toggleOps('${f._id}',false)">✕</button>
       </div>
       ${isExtra?`<div class="wfs-toggle" style="flex-wrap:wrap;gap:4px">
