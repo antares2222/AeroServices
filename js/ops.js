@@ -203,15 +203,15 @@ function renderOps(){
   let catAllHtml='';
   OPS.catering.slice().sort((a,b)=>chronoKey(a.eta)-chronoKey(b.eta)).forEach(f=>{
     const sel=f.selected;
-    catAllHtml+=`<div class="fi" style="border-left:3px solid ${sel?'#8ab4f8':'#363940'};background:${sel?'rgba(138,180,248,.04)':'#17181c'};margin-bottom:4px">
+    catAllHtml+=`<div class="fi" style="border-left:3px solid ${sel?'#81c995':'#363940'};background:${sel?'rgba(129,201,149,.06)':'#17181c'};margin-bottom:5px">
       <div class="fi-top">
-        ${catTime(f,true)}
+        <div class="fi-t" style="font-size:18px;color:#8ab4f8">${uplift(f.eta)||'--:--'}<div class="fi-etd">STD ${esc(f.eta||'')}</div></div>
         <div class="fi-b">
-          <div class="fi-f" style="font-size:12px">${edInp(f,'flight','Vol',96,'ed-f')}</div>
-          <div class="fi-r">${edInp(f,'reg','Registration',96)}${flightMeta(f)}</div>
+          <div class="fi-f" style="font-size:12px">${esc(f.flight)}</div>
+          <div class="fi-r">${esc(f.reg||'—')} · ${hAbbr(f.handler)||'—'}${f.stand?' · '+esc(f.stand):''}</div>
         </div>
-        <button class="wfs-btn ${sel?'sel-hand':''}" onclick="toggleCat('${f._id}',${!sel})">
-          ${sel?'✕ Retirer':'+ Ajouter'}
+        <button class="wfs-btn ${sel?'sel-hand':''}" onclick="toggleCat('${f._id}',${!sel})" style="white-space:nowrap">
+          ${sel?'Retiré ✓':'Ajouter'}
         </button>
       </div>
     </div>`;
@@ -252,15 +252,15 @@ function renderOps(){
   let opsAllHtml='';
   OPS.operations.slice().sort((a,b)=>chronoKey(a.time)-chronoKey(b.time)).forEach(f=>{
     const sel=f.selected;
-    opsAllHtml+=`<div class="fi" style="border-left:3px solid ${sel?'#81c995':'#363940'};background:${sel?'rgba(129,201,149,.04)':'#17181c'};margin-bottom:4px">
+    opsAllHtml+=`<div class="fi" style="border-left:3px solid ${sel?'#81c995':'#363940'};background:${sel?'rgba(129,201,149,.06)':'#17181c'};margin-bottom:5px">
       <div class="fi-top">
-        <div class="fi-t" style="font-size:16px;color:#8ab4f8">${edInp(f,'eta','HH:MM',66,'ed-t')}</div>
+        <div class="fi-t" style="font-size:18px;color:#8ab4f8">${esc(f.eta||'')}<div class="fi-etd">ETA</div></div>
         <div class="fi-b">
-          <div class="fi-f" style="font-size:12px">${edInp(f,'flight','Vol',96,'ed-f')}</div>
-          <div class="fi-r">${edInp(f,'reg','Registration',96)}${flightMeta(f)}</div>
+          <div class="fi-f" style="font-size:12px">${esc(f.flight)}</div>
+          <div class="fi-r">${esc(f.reg||'—')} · ${hAbbr(f.handler)||'—'}${f.stand?' · '+esc(f.stand):''}</div>
         </div>
-        <button class="wfs-btn ${sel?'sel-hand':''}" onclick="toggleOps('${f._id}',${!sel})">
-          ${sel?'✕ Retirer':'+ Ajouter'}
+        <button class="wfs-btn ${sel?'sel-hand':''}" onclick="toggleOps('${f._id}',${!sel})" style="white-space:nowrap">
+          ${sel?'Retiré ✓':'Ajouter'}
         </button>
       </div>
     </div>`;
