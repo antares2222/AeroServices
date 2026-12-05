@@ -212,8 +212,8 @@ function fillCrewSheet(){
   });
   const sep=(S.arr.length&&S.dep.length)?1:0;
   const dataRows=S.arr.length+S.dep.length+sep;
-  // 19 lignes minimum, s'étend si plus de vols
-  const totalFit=Math.max(19,dataRows);
+  // 20 lignes minimum, s'étend si plus de vols
+  const totalFit=Math.max(20,dataRows);
   const emptyCount=Math.max(0,totalFit-dataRows);
   for(let i=0;i<emptyCount;i++){rows+=`<tr class="per"><td></td><td></td><td class="col-arr">ARR</td><td class="col-pup">Pick up</td><td></td><td></td><td></td></tr>`;}
   document.getElementById('sh-rows').innerHTML=rows;
@@ -237,16 +237,14 @@ function fillCrewSheet(){
   handlingFlights.forEach(f=>{const key=f.reg||f.flight||f._id;if(!handlingMap[key])handlingMap[key]={reg:f.reg,arr:null,dep:null,flights:[]};handlingMap[key].flights.push(f);if(f.type==='arr')handlingMap[key].arr=f;else handlingMap[key].dep=f;});
   const handlingGroups=Object.values(handlingMap);
   let bottomRows='';
-  const nBottom=Math.max(4,hsFlights.length,handlingGroups.length,rentingDedup.length);
+  const nBottom=Math.max(4,hsFlights.length,handlingGroups.length);
   for(let i=0;i<nBottom;i++){
     const hs=hsFlights[i]||null;
     const h=handlingGroups[i]||null;
-    const r=rentingDedup[i]||null;
     const hReg=h?h.flights[0].reg||'':'';
     const hFlt=h?(h.arr?h.arr.flight:(h.dep?h.dep.flight:'')):'';
     const hArr=h&&h.arr?h.arr.eta:'';
     const hDep=h&&h.dep?h.dep.eta:'';
-    const rentReg=r?r.reg||r.flight:'';
     const hsReg=hs?hs.reg||'':'';
     const hsFlt=hs?hs.flight:'';
     const hsDep=hs?hs.eta:'';
@@ -255,7 +253,6 @@ function fillCrewSheet(){
       <td>${hReg}</td><td>${hFlt}</td>
       <td>${hArr}</td>
       <td style="border-right:4pt solid black">${hDep}</td>
-      <td>${rentReg}</td>
     </tr>`;
   }
   document.getElementById('sh-bottom-rows').innerHTML=bottomRows;
