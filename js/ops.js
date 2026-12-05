@@ -235,7 +235,7 @@ function renderOps(){
           <div class="fi-f">${edInp(f,'flight','Vol',96,'ed-f')}</div>
           <div class="fi-r">${edInp(f,'reg','Registration',96)}${flightMeta(f)}</div>
         </div>
-        <button class="wfs-btn hbtn ${opsHandling(f)?'sel-hand':''}" onclick="toggleOpsHandling('${f._id}')"><span class="hl-full">Handling</span><span class="hl-short">HDL</span></button>
+        ${(f.handler||'').toUpperCase()==='WFS'?`<button class="wfs-btn hbtn ${opsHandling(f)?'sel-hand':''}" onclick="toggleOpsHandling('${f._id}')"><span class="hl-full">Handling</span><span class="hl-short">HDL</span></button>`:''}
         <button class="rm-btn" onclick="toggleOps('${f._id}',false)">✕</button>
       </div>
       ${isExtra?`<div class="wfs-toggle" style="flex-wrap:wrap;gap:4px">
