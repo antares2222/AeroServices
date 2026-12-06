@@ -139,6 +139,7 @@ input.ed.ed-f{min-width:0}
 
 /* ── Work Order ── */
 .wo-btn{margin-top:12px;width:100%}
+.btn.wo-btn{background:#5f8fe0;border:none;color:#fff}
 .wo-note{margin-top:6px;font-size:10px;color:#9aa0a6;font-family:var(--f-b);padding:0 2px}
 .wo-co{background:#17181c;border:1px solid #363940;border-radius:18px;padding:12px 14px;margin:10px 0}
 .wo-co-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:14px;color:#e3e3e8}
