@@ -240,25 +240,23 @@ function tlHideDetail(){
 }
 
 // ── Feuille des départs (avions affichés dans la Timeline du shift consulté) ──
-function tlAirline(flight){
-  const m=PARAMS.wo_catering_company||{};
-  for(const p of Object.keys(m))if(woPrefixMatch(flight,p))return m[p];
-  return '';
-}
 function tlGround(a,d){
   if(!a||!d)return '';
   const m=Math.round((d.sch-a.sch)/60000);if(m<0)return '';
   return Math.floor(m/60)+'h'+pad2(m%60);
 }
 function fillDepSheet(){
-  const v=tlView();
-  document.getElementById('shDep-date').textContent='Départs   '+v.date.split('-').reverse().join('/')+'   '+v.shift;
+  // Tous les départs des 8 prochaines heures (à partir de la génération), handlers CHH · WFS · SWP · SAL · BAS
+  const t0=new Date(),t1=new Date(t0.getTime()+8*3600000);
+  document.getElementById('shDep-date').textContent='Départs   '+ymd(t0).split('-').reverse().join('/')+'   '+tlHHMM(t0)+' → '+tlHHMM(t1);
   document.querySelectorAll('.ph-logo').forEach(i=>{i.src=SHEET_LOGO;});
-  const rows=tlSegsView.filter(sg=>sg.dep).sort((a,b)=>a.dep.dt-b.dep.dt);
+  const rows=tlBuildSegs(tlRawFlights())
+    .filter(sg=>sg.dep&&sg.dep.dt>=t0&&sg.dep.dt<t1&&tlGroupOf(sg.dep.handler)!=='OTH')
+    .sort((a,b)=>a.dep.dt-b.dep.dt);
   document.getElementById('depBody').innerHTML=rows.map(sg=>{
     const a=sg.arr,d=sg.dep;
-    return `<tr><td>${esc(d.reg||(a&&a.reg)||'')}</td><td>${esc(d.flight)}</td><td>${esc(hAbbr(d.handler))}</td><td>${esc(tlAirline(d.flight))}</td><td>${esc(d.stand||(a&&a.stand)||'')}</td><td>${tlGround(a,d)}</td><td>${a?tlHHMM(a.sch):''}</td><td>${tlHHMM(d.sch)}</td><td></td></tr>`;
-  }).join('')||'<tr><td colspan="9" style="height:9.5mm;text-align:center">Aucun départ</td></tr>';
+    return `<tr><td>${esc(d.reg||(a&&a.reg)||'')}</td><td>${esc(d.flight)}</td><td>${esc(hAbbr(d.handler))}</td><td>${esc(d.stand||(a&&a.stand)||'')}</td><td>${tlGround(a,d)}</td><td>${a?tlHHMM(a.sch):''}</td><td>${tlHHMM(d.sch)}</td><td></td></tr>`;
+  }).join('')||'<tr><td colspan="8" style="height:9.5mm;text-align:center">Aucun départ</td></tr>';
 }
 function genPDFDep(){
   resetPrint();
