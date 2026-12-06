@@ -242,7 +242,7 @@ function tlHideDetail(){
 // ── Feuille des départs (avions affichés dans la Timeline du shift consulté) ──
 function tlGround(a,d){
   if(!a||!d)return '';
-  const m=Math.round((d.sch-a.sch)/60000);if(m<0)return '';
+  const m=Math.round((d.dt-a.dt)/60000);if(m<0)return '';
   return Math.floor(m/60)+'h'+pad2(m%60);
 }
 function fillDepSheet(){
