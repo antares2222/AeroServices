@@ -4,7 +4,7 @@
 const TL_SHIFTS=['EARLY','LATE','NIGHT'];
 const TL_LABEL={EARLY:'06:00–14:00',LATE:'14:00–22:00',NIGHT:'22:00–06:00'};
 const TL_PALETTE=['#2563eb','#7c3aed','#059669','#d97706','#0891b2','#db2777','#65a30d','#9333ea'];
-const TL_FIXED={WFS:'#2563eb',CHALLENGE:'#7c3aed',SWISSPORT:'#059669',SAL:'#d97706',AVIAPARTNER:'#d97706',FEDEX:'#9333ea',BAS:'#db2777',BASIC:'#db2777'};
+const TL_FIXED={WFS:'#2563eb',CHALLENGE:'#7c3aed',SWISSPORT:'#059669',SAL:'#d97706',AVIAPARTNER:'#d97706',FEDEX:'#9333ea',BAS:'#db2777'};
 let TLV={auto:true,date:null,shift:null};
 const TL_MARGIN=4;   // heures visibles avant/après le shift
 
@@ -207,7 +207,7 @@ const TL_GROUPS=[
 ];
 function tlGroupOf(h){
   h=(h||'').toUpperCase().trim();
-  return h==='WFS'?'WFS':h==='CHALLENGE'?'CHH':h==='SWISSPORT'?'SWP':(h==='SAL'||h==='AVIAPARTNER')?'SAL':/^BAS(IC)?\b/.test(h)?'BAS':'OTH';
+  return h==='WFS'?'WFS':h==='CHALLENGE'?'CHH':h==='SWISSPORT'?'SWP':(h==='SAL'||h==='AVIAPARTNER')?'SAL':h==='BAS'?'BAS':'OTH';
 }
 function tlCollapsed(){try{return new Set(JSON.parse(localStorage.getItem('tl_collapsed')||'[]'));}catch(e){return new Set();}}
 function tlToggleGrp(k){
