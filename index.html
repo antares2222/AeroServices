@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111214">
 <title>AeroServices — Dispatch</title>
-<link rel="stylesheet" href="css/base.css?v=20261206b">
-<link rel="stylesheet" href="css/components.css?v=20261206b">
-<link rel="stylesheet" href="css/print.css?v=20261206b">
-<link rel="stylesheet" href="css/timeline.css?v=20261206b">
-<link rel="stylesheet" href="css/report.css?v=20261206b">
-<link rel="stylesheet" href="css/lock.css?v=20261206b">
-<link rel="stylesheet" href="css/workorder.css?v=20261206b">
-<link rel="stylesheet" href="css/theme.css?v=20261206b">
+<link rel="stylesheet" href="css/base.css?v=20261206c">
+<link rel="stylesheet" href="css/components.css?v=20261206c">
+<link rel="stylesheet" href="css/print.css?v=20261206c">
+<link rel="stylesheet" href="css/timeline.css?v=20261206c">
+<link rel="stylesheet" href="css/report.css?v=20261206c">
+<link rel="stylesheet" href="css/lock.css?v=20261206c">
+<link rel="stylesheet" href="css/workorder.css?v=20261206c">
+<link rel="stylesheet" href="css/theme.css?v=20261206c">
 </head>
 <body>
 
@@ -49,6 +49,7 @@
         </div>
         <div class="tl-scroll"><div id="tlInner" class="tl-inner"></div></div>
         <div class="tl-legend" id="tlLegend"></div>
+        <button class="tl-print" onclick="genPDFDep()">🖨 Feuille des départs</button>
       </div>
     </div>
     <div class="tl-detail" id="tlDetail" hidden></div>
@@ -380,6 +381,26 @@
 </div>
 </div>
 
+<div id="sheetDep">
+  <div class="ph ph-ops">
+    <img class="ph-logo" alt="">
+    <div class="ph-l" id="shDep-date"></div>
+  </div>
+  <table class="pt">
+    <thead><tr>
+      <th style="width:13%">Registration</th>
+      <th style="width:11%">Flight</th>
+      <th style="width:8%">Handler</th>
+      <th style="width:9%">Cie</th>
+      <th style="width:7%">Stand</th>
+      <th style="width:9%">Temps au sol</th>
+      <th style="width:8%">STA</th>
+      <th style="width:8%">STD</th>
+      <th>Note</th>
+    </tr></thead>
+    <tbody id="depBody"></tbody>
+  </table>
+</div>
 <div id="sheetWO"></div>
 
 <!-- FEUILLE PRINT OPS (page 2) -->
@@ -464,21 +485,21 @@
   </table>
 </div>
 
-<script src="js/config.js?v=20261206b"></script>
-<script src="js/settings.js?v=20261206b"></script>
-<script src="js/core.js?v=20261206b"></script>
-<script src="js/fids.js?v=20261206b"></script>
-<script src="js/crewbus.js?v=20261206b"></script>
-<script src="js/ops.js?v=20261206b"></script>
-<script src="js/sheet-logo.js?v=20261206b"></script>
-<script src="js/wo-logo.js?v=20261206b"></script>
-<script src="js/workorder.js?v=20261206b"></script>
-<script src="js/wo-settings.js?v=20261206b"></script>
-<script src="js/timeline.js?v=20261206b"></script>
-<script src="js/report.js?v=20261206b"></script>
-<script src="js/nav.js?v=20261206b"></script>
-<script src="js/sync.js?v=20261206b"></script>
-<script src="js/init.js?v=20261206b"></script>
+<script src="js/config.js?v=20261206c"></script>
+<script src="js/settings.js?v=20261206c"></script>
+<script src="js/core.js?v=20261206c"></script>
+<script src="js/fids.js?v=20261206c"></script>
+<script src="js/crewbus.js?v=20261206c"></script>
+<script src="js/ops.js?v=20261206c"></script>
+<script src="js/sheet-logo.js?v=20261206c"></script>
+<script src="js/wo-logo.js?v=20261206c"></script>
+<script src="js/workorder.js?v=20261206c"></script>
+<script src="js/wo-settings.js?v=20261206c"></script>
+<script src="js/timeline.js?v=20261206c"></script>
+<script src="js/report.js?v=20261206c"></script>
+<script src="js/nav.js?v=20261206c"></script>
+<script src="js/sync.js?v=20261206c"></script>
+<script src="js/init.js?v=20261206c"></script>
 
 <!-- ═══ NAV MOBILE (bas d'écran, visible uniquement sur mobile) ═══ -->
 <nav id="mobileNav">

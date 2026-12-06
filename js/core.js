@@ -99,6 +99,7 @@ function resetPrint(){
   g('sheet').classList.remove('no-print');
   g('sheetOps').classList.remove('do-print');
   g('sheetWO').classList.remove('do-print');
+  g('sheetDep').classList.remove('do-print');
 }
 
 

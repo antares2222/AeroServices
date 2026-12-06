@@ -47,7 +47,8 @@ function tlRawFlights(){
   const mk=(f,type,iso)=>{
     const dt=fidsIsoToLocalDate(iso);if(!dt)return;
     out.push({type,dt,flight:(f.flightNumber||f.flightPax||'').toUpperCase().trim(),
-      reg:(f.aircraftRegistration||'').toUpperCase().trim(),handler:(f.handler||'').toUpperCase().trim(),stand:(f.stand||'').trim()});
+      reg:(f.aircraftRegistration||'').toUpperCase().trim(),handler:(f.handler||'').toUpperCase().trim(),stand:(f.stand||'').trim(),
+      sch:fidsIsoToLocalDate(f.sTx)||dt});
   };
   for(const f of FIDS_RAW.arr||[])mk(f,'arr',f.aTx||f.eTx||f.sTx);
   for(const f of FIDS_RAW.dep||[])mk(f,'dep',f.eTx||f.sTx);
@@ -125,6 +126,7 @@ function renderTimeline(){
     const t=(s.arr||s.dep).dt;return t>=wStart&&t<wEnd;
   });
   segs.sort((a,b)=>((a.arr||a.dep).dt)-((b.arr||b.dep).dt));
+  tlSegsView=segs;
 
   let axisH='',gridH='';
   for(let i=0;i<=WD/60;i+=2){
@@ -217,7 +219,7 @@ function tlToggleGrp(k){
 }
 
 // ── Toucher un avion : heures d'arrivée / départ ──
-let tlItems=[],TL_SEL=null;
+let tlItems=[],TL_SEL=null,tlSegsView=[];
 function tlPick(i){
   const it=tlItems[i];if(!it)return;
   if(TL_SEL&&TL_SEL===it.sg.reg){tlHideDetail();renderTimeline();return;}   // 2e toucher = fermer
@@ -235,4 +237,34 @@ function tlPick(i){
 }
 function tlHideDetail(){
   TL_SEL=null;const d=document.getElementById('tlDetail');if(d){d.hidden=true;d.innerHTML='';}
+}
+
+// ── Feuille des départs (avions affichés dans la Timeline du shift consulté) ──
+function tlAirline(flight){
+  const m=PARAMS.wo_catering_company||{};
+  for(const p of Object.keys(m))if(woPrefixMatch(flight,p))return m[p];
+  return '';
+}
+function tlGround(a,d){
+  if(!a||!d)return '';
+  const m=Math.round((d.sch-a.sch)/60000);if(m<0)return '';
+  return Math.floor(m/60)+'h'+pad2(m%60);
+}
+function fillDepSheet(){
+  const v=tlView();
+  document.getElementById('shDep-date').textContent='Départs   '+v.date.split('-').reverse().join('/')+'   '+v.shift;
+  document.querySelectorAll('.ph-logo').forEach(i=>{i.src=SHEET_LOGO;});
+  const rows=tlSegsView.filter(sg=>sg.dep).sort((a,b)=>a.dep.dt-b.dep.dt);
+  document.getElementById('depBody').innerHTML=rows.map(sg=>{
+    const a=sg.arr,d=sg.dep;
+    return `<tr><td>${esc(d.reg||(a&&a.reg)||'')}</td><td>${esc(d.flight)}</td><td>${esc(hAbbr(d.handler))}</td><td>${esc(tlAirline(d.flight))}</td><td>${esc(d.stand||(a&&a.stand)||'')}</td><td>${tlGround(a,d)}</td><td>${a?tlHHMM(a.sch):''}</td><td>${tlHHMM(d.sch)}</td><td></td></tr>`;
+  }).join('')||'<tr><td colspan="9" style="height:9.5mm;text-align:center">Aucun départ</td></tr>';
+}
+function genPDFDep(){
+  resetPrint();
+  fillDepSheet();
+  document.getElementById('sheet').classList.add('no-print');
+  document.getElementById('sheetDep').classList.add('do-print');
+  const cleanup=()=>{document.getElementById('sheet').classList.remove('no-print');document.getElementById('sheetDep').classList.remove('do-print');};
+  printWhenReady(document.getElementById('sheetDep'),cleanup);
 }

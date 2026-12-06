@@ -74,3 +74,6 @@
 .tl-d-dur{margin-top:6px;font-size:12px;color:#c4c7cc;font-family:var(--f-m)}
 @media(min-width:700px){.tl-detail{bottom:24px}}
 .tl-tick:first-child{transform:none}
+
+.tl-print{display:block;width:100%;margin-top:10px;padding:11px;border-radius:12px;border:1px solid #363940;background:transparent;color:#e3e3e8;font:600 13px var(--f-b,inherit);cursor:pointer}
+.tl-print:active{background:rgba(255,255,255,.08)}
