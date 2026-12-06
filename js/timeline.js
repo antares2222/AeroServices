@@ -247,7 +247,7 @@ function tlGround(a,d){
 }
 function fillDepSheet(){
   // Tous les départs des 8 prochaines heures (à partir de la génération), handlers CHH · WFS · SWP · SAL · BAS
-  const t0=new Date(),t1=new Date(t0.getTime()+8*3600000);
+  const t0=new Date(),t1=new Date(t0.getTime()+12*3600000);
   document.getElementById('shDep-date').textContent='Départs   '+ymd(t0).split('-').reverse().join('/')+'   '+tlHHMM(t0)+' → '+tlHHMM(t1);
   document.querySelectorAll('.ph-logo').forEach(i=>{i.src=SHEET_LOGO;});
   const rows=tlBuildSegs(tlRawFlights())
@@ -255,7 +255,7 @@ function fillDepSheet(){
     .sort((a,b)=>a.dep.dt-b.dep.dt);
   document.getElementById('depBody').innerHTML=rows.map(sg=>{
     const a=sg.arr,d=sg.dep;
-    return `<tr><td>${esc(d.reg||(a&&a.reg)||'')}</td><td>${esc(d.flight)}</td><td>${esc(hAbbr(d.handler))}</td><td>${esc(d.stand||(a&&a.stand)||'')}</td><td>${tlGround(a,d)}</td><td>${a?tlHHMM(a.sch):''}</td><td>${tlHHMM(d.sch)}</td><td></td></tr>`;
+    return `<tr><td>${esc(d.reg||(a&&a.reg)||'')}</td><td>${esc(d.flight)}</td><td>${esc(hAbbr(d.handler))}</td><td>${esc(d.stand||(a&&a.stand)||'')}</td><td>${tlGround(a,d)}</td><td>${tlHHMM(d.sch)}</td><td>${tlHHMM(d.dt)}</td><td></td></tr>`;
   }).join('')||'<tr><td colspan="8" style="height:9.5mm;text-align:center">Aucun départ</td></tr>';
 }
 function genPDFDep(){
