@@ -13,7 +13,8 @@
   #sheet.no-print{display:none!important}
   #sheetOps.do-print{display:block!important}
   #sheetDep.do-print{display:block!important}
-  #sheetDep table.pt td{font-size:11pt;text-align:center}
+  #sheetDep table.pt td{font-size:14pt;height:12mm;text-align:center}
+  #sheetDep table.pt th{font-size:9pt}
   #sheetDep table.pt td:first-child,#sheetDep table.pt td:nth-child(2){font-weight:bold}
   @page{size:A4 portrait;margin:6mm}
   .ph{display:flex;align-items:center;height:12mm;border:1.5pt solid black;margin-bottom:0}
