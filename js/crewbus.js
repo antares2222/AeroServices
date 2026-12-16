@@ -66,7 +66,8 @@ function renderPreview(){
   if(sortedArr.length){
     hArr+=`<div class="grp a">✈ ARRIVÉES (${sortedArr.length})</div>`;
     sortedArr.forEach(f=>{
-      hArr+=`<div class="fi a" style="margin-bottom:5px">
+      if(f.done){hArr+=cbDoneCard(f,f.eta);return;}
+      hArr+=`<div class="swp-wrap"><div class="swp-bg">✓ Validé</div><div class="fi a swp" data-id="${f._id}">
         <div class="fi-top">
           <div class="fi-t" style="font-size:16px">${edInp(f,'eta','HH:MM',66,'ed-t')}</div>
           <div class="fi-b">
@@ -76,7 +77,7 @@ function renderPreview(){
           ${canHandling(f)?`<button class="wfs-btn hbtn ${f.wfsMode==='handling'?'sel-hand':''}" onclick="toggleHandling('${f._id}')"><span class="hl-full">Handling</span><span class="hl-short">HDL</span></button>`:''}
           <button class="rm-btn" onclick="removeVol('${f._id}')">✕</button>
         </div>
-      </div>`;
+      </div></div>`;
     });
   }
   if(!hArr)hArr=`<div style="color:#9aa0a6;text-align:center;padding:20px;font-size:13px">Aucune arrivée</div>`;
@@ -87,7 +88,8 @@ function renderPreview(){
   if(sortedDep.length){
     hDep+=`<div class="grp d">✈ DÉPARTS — pick up = ETD-1h15 (${sortedDep.length})</div>`;
     sortedDep.forEach(f=>{
-      hDep+=`<div class="fi d" style="margin-bottom:5px">
+      if(f.done){hDep+=cbDoneCard(f,f.time);return;}
+      hDep+=`<div class="swp-wrap"><div class="swp-bg">✓ Validé</div><div class="fi d swp" data-id="${f._id}">
         <div class="fi-top">
           <div class="fi-t" style="font-size:16px">${f.time}<div class="fi-etd">ETD ${edInp(f,'eta','HH:MM',56,'ed-t ed-s')}</div></div>
           <div class="fi-b">
@@ -97,7 +99,7 @@ function renderPreview(){
           ${canHandling(f)?`<button class="wfs-btn hbtn ${f.wfsMode==='handling'?'sel-hand':''}" onclick="toggleHandling('${f._id}')"><span class="hl-full">Handling</span><span class="hl-short">HDL</span></button>`:''}
           <button class="rm-btn" onclick="removeVol('${f._id}')">✕</button>
         </div>
-      </div>`;
+      </div></div>`;
     });
   }
   if(!hDep)hDep=`<div style="color:#9aa0a6;text-align:center;padding:20px;font-size:13px">Aucun départ</div>`;
@@ -268,3 +270,65 @@ function genPDF(){
   setTimeout(()=>window.print(),50);
 }
 
+
+// ── Crew-bus validé par glissement vers la gauche (téléphone) ──
+let CB_ANIM=null;
+function cbDoneCard(f,t){
+  const anim=CB_ANIM===f._id?' cb-done-in':'';
+  return `<div class="fi cb-done${anim}"><span class="cd-t">${esc(t||'')}</span><span class="cd-r">${esc(f.reg||f.flight||'')}</span><button class="cd-undo" onclick="cbUndo('${f._id}')">↩ Rétablir</button></div>`;
+}
+function cbSetDone(id,v){
+  const f=[...S.arr,...S.dep].find(x=>x._id===id);if(!f)return;
+  f.done=v;CB_ANIM=v?id:null;renderPreview();CB_ANIM=null;
+}
+function cbUndo(id){cbSetDone(id,false);}
+(function(){
+  let st=null;
+  const onStart=e=>{
+    if(e.touches.length!==1)return;
+    const c=e.target.closest&&e.target.closest('.fi.swp');
+    if(!c||e.target.closest('input,button,textarea'))return;
+    const t=e.touches[0];
+    st={c,x:t.clientX,y:t.clientY,t0:Date.now(),lock:null,dx:0};
+  };
+  const onMove=e=>{
+    if(!st)return;
+    const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+    if(st.lock===null&&(Math.abs(dx)>8||Math.abs(dy)>8)){
+      st.lock=(dx<0&&Math.abs(dx)>Math.abs(dy)*1.3)?'h':'v';
+      if(st.lock==='h'){st.c.style.transition='none';st.c.style.willChange='transform';}
+    }
+    if(st.lock!=='h')return;
+    if(e.cancelable)e.preventDefault();
+    st.dx=Math.min(0,dx);
+    st.c.style.transform='translate3d('+st.dx+'px,0,0)';
+    const bg=st.c.parentNode.firstElementChild;
+    if(bg)bg.style.opacity=Math.min(1,-st.dx/(st.c.offsetWidth*.35));
+  };
+  const onEnd=()=>{
+    if(!st)return;
+    const s=st;st=null;
+    if(s.lock!=='h')return;
+    const w=s.c.offsetWidth,dt=Math.max(1,Date.now()-s.t0),v=-s.dx/dt;
+    const commit=-s.dx>w*0.35||(v>0.6&&-s.dx>40);
+    const bg=s.c.parentNode.firstElementChild;
+    if(commit){
+      s.c.style.transition='transform .24s cubic-bezier(.3,.7,.3,1),opacity .24s ease-out';
+      s.c.style.transform='translate3d(-105%,0,0)';s.c.style.opacity='0';
+      if(bg)bg.style.opacity='1';
+      const id=s.c.dataset.id;
+      setTimeout(()=>cbSetDone(id,true),230);
+    }else{
+      s.c.style.transition='transform .28s cubic-bezier(.3,.7,.3,1)';
+      s.c.style.transform='';
+      if(bg){bg.style.transition='opacity .28s';bg.style.opacity='0';}
+    }
+  };
+  ['prevArr','prevDep'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.addEventListener('touchstart',onStart,{passive:true});
+    el.addEventListener('touchmove',onMove,{passive:false});
+    el.addEventListener('touchend',onEnd,{passive:true});
+    el.addEventListener('touchcancel',onEnd,{passive:true});
+  });
+})();

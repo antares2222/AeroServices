@@ -144,3 +144,15 @@ input.ed-f{font-size:13px;font-weight:700;color:#e3e3e8}
   .shift-line .sbtn{font-size:12px;letter-spacing:0}
 }
 #pMain #s0{padding-bottom:0}#pMain #s2{padding-top:6px}
+
+/* Crew-bus : validation par glissement vers la gauche */
+.swp-wrap{position:relative;margin-bottom:5px;border-radius:18px;overflow:hidden}
+.swp-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;background:#34a853;color:#fff;font-weight:700;font-size:14px;opacity:0}
+.fi.swp{position:relative;margin-bottom:0;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.fi.cb-done{display:flex;align-items:center;gap:12px;padding:3px 12px;margin-bottom:5px;border:1px solid rgba(52,168,83,.55);border-left:3px solid #34a853;background:rgba(52,168,83,.16)!important;color:#b7e4c4;border-radius:12px}
+.cb-done .cd-t{font-family:var(--f-m,monospace);font-weight:700;font-size:14px;min-width:52px}
+.cb-done .cd-r{flex:1;font-weight:600;font-size:14px}
+.cb-done .cd-undo{border:none;background:transparent;color:#b7e4c4;font-size:12px;padding:6px 4px;cursor:pointer}
+.cb-done-in{animation:cbDoneIn .34s cubic-bezier(.22,1,.36,1)}
+@keyframes cbDoneIn{from{max-height:62px;opacity:.4;background:rgba(52,168,83,.4)}to{max-height:30px;opacity:1}}
+@media(prefers-reduced-motion:reduce){.cb-done-in{animation:none}}

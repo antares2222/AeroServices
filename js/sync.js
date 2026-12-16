@@ -20,6 +20,7 @@ function applyOld(n,o){
     if(o._ed.eta)n.time=n.type==='dep'?pickup(n.eta):n.eta;
   }
   if(n.type==='dep'&&o.hsMode!==undefined)n.hsMode=o.hsMode;
+  if(o.done)n.done=true;
   return n;
 }
 function carryOver(old,nw){
